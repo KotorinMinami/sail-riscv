@@ -1,0 +1,70 @@
+{
+  "extensions": {
+    "V": {
+      "vlen_exp": 9
+    },
+    "Zvvfp16mm": {
+      "supported": true
+    },
+    "Zvvfp16fp32mm": {
+      "supported": true
+    },
+    "Zvvfp32mm": {
+      "supported": true
+    },
+    "Zvvofp4fp32mm": {
+      "supported": true
+    },
+    "Zvvxofp4fp32mm": {
+      "supported": true
+    },
+    "Zvvxnofp4fp32mm": {
+      "supported": true
+    },
+    "Zvvmtls": {
+      "supported": true
+    },
+    "Zvvmttls": {
+      "supported": true
+    },
+    "Zvvm": {
+      "fp_group_size_exp": 2,
+      "fp_partial_sum_mode": "Rvbna",
+      "fp_partial_sum_rounding": "Exact",
+      "fp_gemm_overrides": [
+        {
+          "sew": 32,
+          "w": 2,
+          "lambda": 4,
+          "group_size_exp": 1,
+          "partial_sum_mode": "Rvbna",
+          "partial_sum_rounding": "Frm"
+        },
+        {
+          "sew": 32,
+          "w": 2,
+          "lambda": 2,
+          "group_size_exp": 1,
+          "partial_sum_mode": "Rvbna",
+          "partial_sum_rounding": "Exact"
+        },
+        {
+          "sew": 32,
+          "w": 8,
+          "lambda": 4,
+          "group_size_exp": 2,
+          "partial_sum_mode": "Rvbna",
+          "partial_sum_rounding": "Round_to_odd"
+        },
+        {
+          "sew": 16,
+          "w": 1,
+          "lambda": 4,
+          "group_size_exp": 0,
+          "partial_sum_mode": "Exact",
+          "partial_sum_rounding": "Frm"
+        }
+      ]
+    }
+  }
+}

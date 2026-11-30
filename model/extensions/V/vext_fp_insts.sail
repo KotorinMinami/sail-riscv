@@ -29,7 +29,7 @@ mapping encdec_fvvfunct6 : fvvfunct6 <-> bits(6) = {
 
 mapping clause encdec = FVVTYPE(funct6, vm, vs2, vs1, vd)
   <-> encdec_fvvfunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_vreg(vs1) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -45,7 +45,8 @@ function clause execute FVVTYPE(funct6, vm, vs2, vs1, vd) = {
      not(valid_reg_group(vs2, LMUL_pow)) |
      not(valid_reg_group(vd, LMUL_pow)) |
      not(valid_vm_src_overlap(vm, vs1, SEW)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fvv_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW != 8);
@@ -114,7 +115,7 @@ mapping encdec_fvvmafunct6 : fvvmafunct6 <-> bits(6) = {
 
 mapping clause encdec = FVVMATYPE(funct6, vm, vs2, vs1, vd)
   <-> encdec_fvvmafunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_vreg(vs1) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -130,7 +131,8 @@ function clause execute FVVMATYPE(funct6, vm, vs2, vs1, vd) = {
      not(valid_reg_group(vs2, LMUL_pow)) |
      not(valid_reg_group(vd, LMUL_pow)) |
      not(valid_vm_src_overlap(vm, vs1, SEW)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fvvma_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW != 8);
@@ -191,7 +193,7 @@ mapping encdec_fwvvfunct6 : fwvvfunct6 <-> bits(6) = {
 
 mapping clause encdec = FWVVTYPE(funct6, vm, vs2, vs1, vd)
   <-> encdec_fwvvfunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_vreg(vs1) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 32)
 
 function clause execute FWVVTYPE(funct6, vm, vs2, vs1, vd) = {
@@ -208,7 +210,8 @@ function clause execute FWVVTYPE(funct6, vm, vs2, vs1, vd) = {
      not(valid_reg_overlap(vs1, vd, LMUL_pow, LMUL_pow_widen)) |
      not(valid_reg_overlap(vs2, vd, LMUL_pow, LMUL_pow_widen)) |
      not(valid_vm_src_overlap(vm, vs1, SEW)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fwvv_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW >= 16 & SEW_widen <= 64);
@@ -263,7 +266,7 @@ mapping encdec_fwvvmafunct6 : fwvvmafunct6 <-> bits(6) = {
 
 mapping clause encdec = FWVVMATYPE(funct6, vm, vs1, vs2, vd)
   <-> encdec_fwvvmafunct6(funct6) @ vm @ encdec_vreg(vs1) @ encdec_vreg(vs2) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 32)
 
 function clause execute FWVVMATYPE(funct6, vm, vs1, vs2, vd) = {
@@ -283,7 +286,8 @@ function clause execute FWVVMATYPE(funct6, vm, vs1, vs2, vd) = {
      not(valid_src_overlap(vs1, SEW, LMUL_pow, vd, SEW_widen, LMUL_pow_widen)) |
      not(valid_src_overlap(vs2, SEW, LMUL_pow, vd, SEW_widen, LMUL_pow_widen)) |
      not(valid_vm_src_overlap(vm, vs1, SEW)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fwvvma_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW >= 16 & SEW_widen <= 64);
@@ -337,7 +341,7 @@ mapping encdec_fwvfunct6 : fwvfunct6 <-> bits(6) = {
 
 mapping clause encdec = FWVTYPE(funct6, vm, vs2, vs1, vd)
   <-> encdec_fwvfunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_vreg(vs1) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 32)
 
 function clause execute FWVTYPE(funct6, vm, vs2, vs1, vd) = {
@@ -354,7 +358,8 @@ function clause execute FWVTYPE(funct6, vm, vs2, vs1, vd) = {
      not(valid_reg_overlap(vs1, vd, LMUL_pow, LMUL_pow_widen)) |
      not(valid_src_overlap(vs2, SEW_widen, LMUL_pow_widen, vs1, SEW, LMUL_pow)) |
      not(valid_vm_src_overlap(vm, vs1, SEW)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW_widen))
+     not(valid_vm_src_overlap(vm, vs2, SEW_widen)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fwv_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW >= 16 & SEW_widen <= 64);
@@ -408,7 +413,7 @@ mapping encdec_vfunary0_vs1 : vfunary0 <-> bits(5) = {
 
 mapping clause encdec = VFUNARY0(vm, vs2, vfunary0, vd)
   <-> 0b010010 @ vm @ encdec_vreg(vs2) @ encdec_vfunary0_vs1(vfunary0) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -422,7 +427,8 @@ function clause execute VFUNARY0(vm, vs2, vfunary0, vd) = {
      illegal_fp_normal(vd, vm, SEW, rm_3b) |
      not(valid_reg_group(vs2, LMUL_pow)) |
      not(valid_reg_group(vd, LMUL_pow)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1)
   then return Illegal_Instruction();
 
   assert(SEW != 8);
@@ -544,7 +550,8 @@ function clause execute VFWUNARY0(vm, vs2, vfwunary0, vd) = {
   if illegal_vstart(VSTART_ARITH, num_elem, LMUL_pow) |
      illegal_fp_variable_width(vd, vm, SEW, rm_3b, SEW_widen, LMUL_pow_widen) |
      not(valid_reg_overlap(vs2, vd, LMUL_pow, LMUL_pow_widen)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | not(zvfbfa_vfwunary0_legal(vfwunary0, SEW))))
   then return Illegal_Instruction();
 
   assert(SEW >= 8 & SEW_widen <= 64);
@@ -584,7 +591,7 @@ function clause execute VFWUNARY0(vm, vs2, vfwunary0, vd) = {
                             },
         FWV_CVT_F_XU     => {
                               let (fflags, elem) : (bits_fflags, bits('o)) = match 'm {
-                                8  => riscv_ui32ToF16(rm_3b, zero_extend(vs2_val[i])),
+                                8  => if vext_fp16_is_bf16() then riscv_ui8ToBF16(rm_3b, vs2_val[i]) else riscv_ui32ToF16(rm_3b, zero_extend(vs2_val[i])),
                                 16 => riscv_ui32ToF32(rm_3b, zero_extend(vs2_val[i])),
                                 32 => riscv_ui32ToF64(rm_3b, vs2_val[i])
                               };
@@ -593,7 +600,7 @@ function clause execute VFWUNARY0(vm, vs2, vfwunary0, vd) = {
                             },
         FWV_CVT_F_X      => {
                               let (fflags, elem) : (bits_fflags, bits('o)) = match 'm {
-                                8  => riscv_i32ToF16(rm_3b, sign_extend(vs2_val[i])),
+                                8  => if vext_fp16_is_bf16() then riscv_i8ToBF16(rm_3b, vs2_val[i]) else riscv_i32ToF16(rm_3b, sign_extend(vs2_val[i])),
                                 16 => riscv_i32ToF32(rm_3b, sign_extend(vs2_val[i])),
                                 32 => riscv_i32ToF64(rm_3b, vs2_val[i])
                               };
@@ -603,7 +610,7 @@ function clause execute VFWUNARY0(vm, vs2, vfwunary0, vd) = {
         FWV_CVT_F_F      => {
                               let (fflags, elem) : (bits_fflags, bits('o)) = match 'm {
                                 8  => return Illegal_Instruction(),
-                                16 => riscv_f16ToF32(rm_3b, vs2_val[i]),
+                                16 => if vext_fp16_is_bf16() then bf16_to_f32(vs2_val[i]) else riscv_f16ToF32(rm_3b, vs2_val[i]),
                                 32 => riscv_f32ToF64(rm_3b, vs2_val[i])
                               };
                               accrue_fflags(fflags);
@@ -679,7 +686,8 @@ function clause execute VFNUNARY0(vm, vs2, vfnunary0, vd) = {
   if illegal_vstart(VSTART_ARITH, num_elem, LMUL_pow) |
      illegal_fp_variable_width(vd, vm, SEW, rm_3b, SEW_widen, LMUL_pow_widen) |
      not(valid_reg_overlap(vs2, vd, LMUL_pow_widen, LMUL_pow)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW_widen))
+     not(valid_vm_src_overlap(vm, vs2, SEW_widen)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | not(zvfbfa_vfnunary0_legal(vfnunary0, SEW))))
   then return Illegal_Instruction();
 
   assert(SEW != 64);
@@ -700,7 +708,7 @@ function clause execute VFNUNARY0(vm, vs2, vfnunary0, vd) = {
       result[i] = match vfnunary0 {
         FNV_CVT_XU_F     => {
                               let (fflags, elem) : (bits_fflags, bits('m)) = match 'm {
-                                8  => riscv_f16ToUi8(rm_3b, vs2_val[i]),
+                                8  => if vext_fp16_is_bf16() then riscv_bf16ToUi8(rm_3b, vs2_val[i]) else riscv_f16ToUi8(rm_3b, vs2_val[i]),
                                 16 => riscv_f32ToUi16(rm_3b, vs2_val[i]),
                                 32 => riscv_f64ToUi32(rm_3b, vs2_val[i])
                               };
@@ -709,7 +717,7 @@ function clause execute VFNUNARY0(vm, vs2, vfnunary0, vd) = {
                             },
         FNV_CVT_X_F      => {
                               let (fflags, elem) : (bits_fflags, bits('m)) = match 'm {
-                                8  => riscv_f16ToI8(rm_3b, vs2_val[i]),
+                                8  => if vext_fp16_is_bf16() then riscv_bf16ToI8(rm_3b, vs2_val[i]) else riscv_f16ToI8(rm_3b, vs2_val[i]),
                                 16 => riscv_f32ToI16(rm_3b, vs2_val[i]),
                                 32 => riscv_f64ToI32(rm_3b, vs2_val[i])
                               };
@@ -737,7 +745,7 @@ function clause execute VFNUNARY0(vm, vs2, vfnunary0, vd) = {
         FNV_CVT_F_F      => {
                               let (fflags, elem) : (bits_fflags, bits('m)) = match 'm {
                                 8  => return Illegal_Instruction(),
-                                16 => riscv_f32ToF16(rm_3b, vs2_val[i]),
+                                16 => if vext_fp16_is_bf16() then riscv_f32ToBF16(rm_3b, vs2_val[i]) else riscv_f32ToF16(rm_3b, vs2_val[i]),
                                 32 => riscv_f64ToF32(rm_3b, vs2_val[i])
                               };
                               accrue_fflags(fflags);
@@ -746,7 +754,7 @@ function clause execute VFNUNARY0(vm, vs2, vfnunary0, vd) = {
         FNV_CVT_ROD_F_F  => {
                               let (fflags, elem) : (bits_fflags, bits('m)) = match 'm {
                                 8  => return Illegal_Instruction(),
-                                16 => riscv_f32ToF16(0b110, vs2_val[i]),
+                                16 => if vext_fp16_is_bf16() then riscv_f32ToBF16(0b110, vs2_val[i]) else riscv_f32ToF16(0b110, vs2_val[i]),
                                 32 => riscv_f64ToF32(0b110, vs2_val[i])
                               };
                               accrue_fflags(fflags);
@@ -754,7 +762,7 @@ function clause execute VFNUNARY0(vm, vs2, vfnunary0, vd) = {
                             },
         FNV_CVT_RTZ_XU_F => {
                               let (fflags, elem) : (bits_fflags, bits('m)) = match 'm {
-                                8  => riscv_f16ToUi8(0b001, vs2_val[i]),
+                                8  => if vext_fp16_is_bf16() then riscv_bf16ToUi8(0b001, vs2_val[i]) else riscv_f16ToUi8(0b001, vs2_val[i]),
                                 16 => riscv_f32ToUi16(0b001, vs2_val[i]),
                                 32 => riscv_f64ToUi32(0b001, vs2_val[i])
                               };
@@ -763,7 +771,7 @@ function clause execute VFNUNARY0(vm, vs2, vfnunary0, vd) = {
                             },
         FNV_CVT_RTZ_X_F  => {
                               let (fflags, elem) : (bits_fflags, bits('m)) = match 'm {
-                                8  => riscv_f16ToI8(0b001, vs2_val[i]),
+                                8  => if vext_fp16_is_bf16() then riscv_bf16ToI8(0b001, vs2_val[i]) else riscv_f16ToI8(0b001, vs2_val[i]),
                                 16 => riscv_f32ToI16(0b001, vs2_val[i]),
                                 32 => riscv_f64ToI32(0b001, vs2_val[i])
                               };
@@ -805,7 +813,7 @@ mapping encdec_vfunary1_vs1 : vfunary1 <-> bits(5) = {
 
 mapping clause encdec = VFUNARY1(vm, vs2, vfunary1, vd)
   <-> 0b010011 @ vm @ encdec_vreg(vs2) @ encdec_vfunary1_vs1(vfunary1) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -819,7 +827,8 @@ function clause execute VFUNARY1(vm, vs2, vfunary1, vd) = {
      illegal_fp_normal(vd, vm, SEW, rm_3b) |
      not(valid_reg_group(vs2, LMUL_pow)) |
      not(valid_reg_group(vd, LMUL_pow)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_vfunary1_legal(vfunary1))))
   then return Illegal_Instruction();
 
   assert(SEW != 8);
@@ -839,32 +848,32 @@ function clause execute VFUNARY1(vm, vs2, vfunary1, vd) = {
       result[i] = match vfunary1 {
         FVV_VSQRT      => {
                             let (fflags, elem) : (bits_fflags, bits('m)) = match 'm {
-                              16  => riscv_f16Sqrt(rm_3b, vs2_val[i]),
-                              32  => riscv_f32Sqrt(rm_3b, vs2_val[i]),
-                              64  => riscv_f64Sqrt(rm_3b, vs2_val[i])
+                               16  => riscv_f16Sqrt(rm_3b, vs2_val[i]),
+                               32  => riscv_f32Sqrt(rm_3b, vs2_val[i]),
+                               64  => riscv_f64Sqrt(rm_3b, vs2_val[i])
                             };
                             accrue_fflags(fflags);
                             elem
                           },
         FVV_VRSQRT7    => {
                             let (fflags, elem) : (bits_fflags, bits('m)) = match 'm {
-                              16  => riscv_f16Rsqrte7(rm_3b, vs2_val[i]),
-                              32  => riscv_f32Rsqrte7(rm_3b, vs2_val[i]),
-                              64  => riscv_f64Rsqrte7(rm_3b, vs2_val[i])
+                               16  => if vext_fp16_is_bf16() then riscv_bf16Rsqrte7(rm_3b, vs2_val[i]) else riscv_f16Rsqrte7(rm_3b, vs2_val[i]),
+                               32  => riscv_f32Rsqrte7(rm_3b, vs2_val[i]),
+                               64  => riscv_f64Rsqrte7(rm_3b, vs2_val[i])
                             };
                             accrue_fflags(fflags);
                             elem
                           },
         FVV_VREC7      => {
                             let (fflags, elem) : (bits_fflags, bits('m)) = match 'm {
-                              16  => riscv_f16Recip7(rm_3b, vs2_val[i]),
-                              32  => riscv_f32Recip7(rm_3b, vs2_val[i]),
-                              64  => riscv_f64Recip7(rm_3b, vs2_val[i])
+                               16  => if vext_fp16_is_bf16() then riscv_bf16Recip7(rm_3b, vs2_val[i]) else riscv_f16Recip7(rm_3b, vs2_val[i]),
+                               32  => riscv_f32Recip7(rm_3b, vs2_val[i]),
+                               64  => riscv_f64Recip7(rm_3b, vs2_val[i])
                             };
                             accrue_fflags(fflags);
                             elem
                           },
-        FVV_VCLASS     => zero_extend(float_class_onehot_bits(float_classify(vs2_val[i]))),
+        FVV_VCLASS     => zero_extend(float_class_onehot_bits(vext_float_classify(vs2_val[i]))),
       }
     }
   };
@@ -889,7 +898,7 @@ union clause instruction = VFMVFS : (vregidx, fregidx)
 
 mapping clause encdec = VFMVFS(vs2, rd)
   <-> 0b010000 @ 0b1 @ encdec_vreg(vs2) @ 0b00000 @ 0b001 @ encdec_freg(rd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -901,7 +910,8 @@ function clause execute VFMVFS(vs2, rd) = {
   let LMUL_pow = get_lmul_pow();
   let num_elem_vstart = get_num_elem(LMUL_pow, SEW);
 
-  if illegal_vstart(VSTART_SCALAR_MOVE, num_elem_vstart, LMUL_pow) | illegal_fp_vd_unmasked(SEW, rm_3b) | SEW > flen
+  if illegal_vstart(VSTART_SCALAR_MOVE, num_elem_vstart, LMUL_pow) | illegal_fp_vd_unmasked(SEW, rm_3b) | SEW > flen |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16))
   then return Illegal_Instruction();
 
   assert(num_elem > 0 & SEW != 8);
@@ -944,7 +954,7 @@ mapping encdec_fvffunct6 : fvffunct6 <-> bits(6) = {
 
 mapping clause encdec = FVFTYPE(funct6, vm, vs2, rs1, vd)
   <-> encdec_fvffunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_freg(rs1) @ 0b101 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -964,7 +974,8 @@ function clause execute FVFTYPE(funct6, vm, vs2, rs1, vd) = {
      not(valid_reg_group(vs2, LMUL_pow)) |
      not(valid_reg_group(vd, LMUL_pow)) |
      not(valid_vm_src_overlap(vm, vs2, SEW)) |
-     src_dst_overlap
+     src_dst_overlap |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fvf_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW != 8);
@@ -1047,7 +1058,7 @@ mapping encdec_fvfmafunct6 : fvfmafunct6 <-> bits(6) = {
 
 mapping clause encdec = FVFMATYPE(funct6, vm, vs2, rs1, vd)
   <-> encdec_fvfmafunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_freg(rs1) @ 0b101 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -1061,7 +1072,8 @@ function clause execute FVFMATYPE(funct6, vm, vs2, rs1, vd) = {
      illegal_fp_normal(vd, vm, SEW, rm_3b) |
      not(valid_reg_group(vs2, LMUL_pow)) |
      not(valid_reg_group(vd, LMUL_pow)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fvfma_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW != 8);
@@ -1122,7 +1134,7 @@ mapping encdec_fwvffunct6 : fwvffunct6 <-> bits(6) = {
 
 mapping clause encdec = FWVFTYPE(funct6, vm, vs2, rs1, vd)
   <-> encdec_fwvffunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_freg(rs1) @ 0b101 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 32)
 
 function clause execute FWVFTYPE(funct6, vm, vs2, rs1, vd) = {
@@ -1137,7 +1149,8 @@ function clause execute FWVFTYPE(funct6, vm, vs2, rs1, vd) = {
   if illegal_vstart(VSTART_ARITH, num_elem, LMUL_pow) |
      illegal_fp_variable_width(vd, vm, SEW, rm_3b, SEW_widen, LMUL_pow_widen) |
      not(valid_reg_overlap(vs2, vd, LMUL_pow, LMUL_pow_widen)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fwvf_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW >= 16 & SEW_widen <= 64);
@@ -1192,7 +1205,7 @@ mapping encdec_fwvfmafunct6 : fwvfmafunct6 <-> bits(6) = {
 
 mapping clause encdec = FWVFMATYPE(funct6, vm, rs1, vs2, vd)
   <-> encdec_fwvfmafunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_freg(rs1) @ 0b101 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 32)
 
 function clause execute FWVFMATYPE(funct6, vm, rs1, vs2, vd) = {
@@ -1207,7 +1220,8 @@ function clause execute FWVFMATYPE(funct6, vm, rs1, vs2, vd) = {
   if illegal_vstart(VSTART_ARITH, num_elem, LMUL_pow) |
      illegal_fp_variable_width(vd, vm, SEW, rm_3b, SEW_widen, LMUL_pow_widen) |
      not(valid_reg_overlap(vs2, vd, LMUL_pow, LMUL_pow_widen)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fwvfma_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW >= 16 & SEW_widen <= 64);
@@ -1261,7 +1275,7 @@ mapping encdec_fwffunct6 : fwffunct6 <-> bits(6) = {
 
 mapping clause encdec = FWFTYPE(funct6, vm, vs2, rs1, vd)
   <-> encdec_fwffunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_freg(rs1) @ 0b101 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 32)
 
 function clause execute FWFTYPE(funct6, vm, vs2, rs1, vd) = {
@@ -1277,7 +1291,8 @@ function clause execute FWFTYPE(funct6, vm, vs2, rs1, vd) = {
      illegal_fp_variable_width(vd, vm, SEW, rm_3b, SEW_widen, LMUL_pow_widen) |
      not(valid_reg_group(vs2, LMUL_pow_widen)) |
      not(valid_reg_group(vd, LMUL_pow_widen)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW_widen))
+     not(valid_vm_src_overlap(vm, vs2, SEW_widen)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fwf_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW >= 16 & SEW_widen <= 64);
@@ -1323,7 +1338,7 @@ union clause instruction = VFMERGE : (vregidx, fregidx, vregidx)
 
 mapping clause encdec = VFMERGE(vs2, rs1, vd)
   <-> 0b010111 @ 0b0 @ encdec_vreg(vs2) @ encdec_freg(rs1) @ 0b101 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -1340,7 +1355,8 @@ function clause execute VFMERGE(vs2, rs1, vd) = {
      illegal_fp_vd_masked(vd, SEW, rm_3b) |
      not(valid_reg_group(vs2, LMUL_pow)) |
      not(valid_reg_group(vd, LMUL_pow)) |
-     not(valid_vm_src_overlap(0b0, vs2, SEW))
+     not(valid_vm_src_overlap(0b0, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16))
   then return Illegal_Instruction();
 
   assert(SEW != 8);
@@ -1383,7 +1399,7 @@ union clause instruction = VFMV : (fregidx, vregidx)
 
 mapping clause encdec = VFMV(rs1, vd)
   <-> 0b010111 @ 0b1 @ 0b00000 @ encdec_freg(rs1) @ 0b101 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -1395,7 +1411,8 @@ function clause execute VFMV(rs1, vd) = {
 
   if illegal_vstart(VSTART_ARITH, num_elem, LMUL_pow) |
      illegal_fp_vd_unmasked(SEW, rm_3b) |
-     not(valid_reg_group(vd, LMUL_pow))
+     not(valid_reg_group(vd, LMUL_pow)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16))
   then return Illegal_Instruction();
 
   assert(SEW != 8);
@@ -1426,7 +1443,7 @@ union clause instruction = VFMVSF : (fregidx, vregidx)
 
 mapping clause encdec = VFMVSF(rs1, vd)
   <-> 0b010000 @ 0b1 @ 0b00000 @ encdec_freg(rs1) @ 0b101 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -1438,7 +1455,9 @@ function clause execute VFMVSF(rs1, vd) = {
   let LMUL_pow = get_lmul_pow();
   let num_elem_vstart = get_num_elem(LMUL_pow, SEW);
 
-  if illegal_vstart(VSTART_SCALAR_MOVE, num_elem_vstart, LMUL_pow) | illegal_fp_vd_unmasked(SEW, rm_3b) then return Illegal_Instruction();
+  if illegal_vstart(VSTART_SCALAR_MOVE, num_elem_vstart, LMUL_pow) | illegal_fp_vd_unmasked(SEW, rm_3b) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16))
+  then return Illegal_Instruction();
 
   assert(num_elem > 0 & SEW != 8);
 

@@ -62,6 +62,39 @@ bv5_bv16 softfloat_f16div(uint64_t rm, uint64_t v1, uint64_t v2) {
   return {softfloat_exceptionFlags, res.v};
 }
 
+bv5_bv16 softfloat_bf16add(uint64_t rm, uint64_t v1, uint64_t v2) {
+  softfloat_init(rm);
+
+  bfloat16_t a, b, res;
+  a.v = v1;
+  b.v = v2;
+  res = bf16_add(a, b);
+
+  return {softfloat_exceptionFlags, res.v};
+}
+
+bv5_bv16 softfloat_bf16sub(uint64_t rm, uint64_t v1, uint64_t v2) {
+  softfloat_init(rm);
+
+  bfloat16_t a, b, res;
+  a.v = v1;
+  b.v = v2;
+  res = bf16_sub(a, b);
+
+  return {softfloat_exceptionFlags, res.v};
+}
+
+bv5_bv16 softfloat_bf16mul(uint64_t rm, uint64_t v1, uint64_t v2) {
+  softfloat_init(rm);
+
+  bfloat16_t a, b, res;
+  a.v = v1;
+  b.v = v2;
+  res = bf16_mul(a, b);
+
+  return {softfloat_exceptionFlags, res.v};
+}
+
 bv5_bv32 softfloat_f32add(uint64_t rm, uint64_t v1, uint64_t v2) {
   softfloat_init(rm);
 
@@ -158,6 +191,18 @@ bv5_bv16 softfloat_f16muladd(uint64_t rm, uint64_t v1, uint64_t v2, uint64_t v3)
   b.v = v2;
   c.v = v3;
   res = f16_mulAdd(a, b, c);
+
+  return {softfloat_exceptionFlags, res.v};
+}
+
+bv5_bv16 softfloat_bf16muladd(uint64_t rm, uint64_t v1, uint64_t v2, uint64_t v3) {
+  softfloat_init(rm);
+
+  bfloat16_t a, b, c, res;
+  a.v = v1;
+  b.v = v2;
+  c.v = v3;
+  res = bf16_mulAdd(a, b, c);
 
   return {softfloat_exceptionFlags, res.v};
 }

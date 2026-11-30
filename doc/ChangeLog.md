@@ -9,6 +9,52 @@
   - Smcdeleg
   - Ssccfg
   - Zvl2048b, Zvl4096b, Zvl8192b, Zvl16384b, Zvl32768b, and Zvl65536b
+  - Experimental Zvfbfa extension for additional BF16 vector compute support (v0.9).
+  - Experimental Zvvmm, Zvvfmm, Zvvmtls and Zvvmttls (Integrated Matrix Extension). The
+    `vtype` fields and their `vset{i}vl{i}` behavior, the tile load/store instructions
+    of Zvvmtls and Zvvmttls (`vmtl.v`, `vmts.v`, `vmttl.v`, `vmtts.v`), the integer
+    matrix multiply-accumulate instructions of Zvvmm (`vmmacc.vv`, `vwmmacc.vv`,
+    `vqmmacc.vv`, `v8wmmacc.vv`), and the floating-point matrix multiply-accumulate
+    instructions (`vfmmacc.vv`, `vfwmmacc.vv`, `vfqmmacc.vv`, `vf8wmmacc.vv`) are implemented.
+    Zvvmm is modeled as an umbrella extension supported when all 13 individual integer extensions
+    (Zvvi4i8mm, Zvvi4i16mm, Zvvi4i32mm, Zvvi8mm, Zvvi8i16mm, Zvvi8i32mm, Zvvi8i64mm,
+    Zvvi16mm, Zvvi16i32mm, Zvvi16i64mm, Zvvi32mm, Zvvi32i64mm, Zvvi64mm) are supported.
+    The 18 individual floating-point matrix multiply-accumulate extensions (the 9 standard FP
+    extensions Zvvfp16mm, Zvvfp16fp32mm, Zvvfp16fp64mm, Zvvbf16mm, Zvvbf16fp32mm, Zvvbf16fp64mm,
+    Zvvfp32mm, Zvvfp32fp64mm, Zvvfp64mm, plus the 9 OFP4/OFP8 extensions Zvvofp4ofp8mm,
+    Zvvofp4fp16mm, Zvvofp4bf16mm, Zvvofp4fp32mm, Zvvofp8mm, Zvvofp8fp16mm, Zvvofp8bf16mm,
+    Zvvofp8fp32mm, Zvvofp8fp64mm) are supported; Zvvfmm is modeled as a derived umbrella extension
+    requiring all 18 non-microscaled FP extensions.
+    The 16 floating-point microscaling extensions (vm=0, `v0.scale`) are supported: BS=32 extensions
+    (Zvvxofp4ofp8mm, Zvvxofp4fp16mm, Zvvxofp4bf16mm, Zvvxofp8fp16mm, Zvvxofp8bf16mm, Zvvxofp8fp32mm,
+    Zvvxofp4fp32mm, Zvvxofp8fp64mm) and BS=16 extensions (Zvvxnofp4ofp8mm, Zvvxnofp4fp16mm,
+    Zvvxnofp4bf16mm, Zvvxnofp8fp16mm, Zvvxnofp8bf16mm, Zvvxnofp8fp32mm, Zvvxnofp4fp32mm, Zvvxnofp8fp64mm).
+    The 14 integer-input microscaling extensions (vm=0, `v0.scale`) are supported: BS=32 extensions
+    (Zvvxi8fp16mm, Zvvxi8bf16mm, Zvvxi8fp32mm, Zvvxi8fp64mm, Zvvxi4fp16mm, Zvvxi4bf16mm, Zvvxi4fp32mm)
+    and BS=16 extensions (Zvvxni8fp16mm, Zvvxni8bf16mm, Zvvxni8fp32mm, Zvvxni8fp64mm, Zvvxni4fp16mm,
+    Zvvxni4bf16mm, Zvvxni4fp32mm). vm=0 of vwmmacc.vv, vqmmacc.vv, and v8wmmacc.vv decode as vfwimmacc.vv,
+    vfqimmacc.vv, and vf8wimmacc.vv with assembly suffix `, v0.scale`.
+    Microscaling uses paired 8-bit E8M0 scale factors folded into `v0`, supporting block sizes 32 (bs=0)
+    and 16 (bs=1) with exact scale multiplication before rounding, early termination on 0xFF NaN scales,
+    shortened group partitioning across block and LMUL=1 step boundaries, and legality enforcement
+    (SEW * LAMBDA >= 16, bs=1 W*LMUL <= SEW, and no register-group overlap with v0).
+    Integer microscaling (int_scaled_gemm) performs exact integer dot products per block, applies the
+    combined E8M0 scale exponent without rounding, rounds to format C with frm, and accumulates into
+    C with IEEE addition (observable two-step double rounding).
+    Spec gaps for integer MX mstatus.FS/frm interaction (treated as vector FP instructions) and sign
+    of zero for exact zero conversion (+0) are documented and implemented per industry standard practice.
+    The register-group overlap rule is enforced for all integer and FP MAC instructions: destination
+    vd (EMUL_C registers) must not overlap vs1 or vs2 (LMUL registers each); vs1 and vs2 may overlap.
+    Added support for OCP OFP8 (E4M3, E5M2) and OFP4 (E2M1) floating-point formats, sub-byte EEW=4
+    nibble packing, and configurable OFP8 overflow behavior (`extensions.Zvvm.ofp8_overflow`: "Saturate"
+    or "Non_saturate"). Spec gaps for OFP8 C output overflow, infinity reaching E4M3, canonical NaNs,
+    and signaling NaNs are documented and implemented per industry standard practice.
+    vtype.altfmt is writable when Zvfbfa or any IME FP extension is enabled, and ordinary
+    vector FP instructions trap if executed with altfmt=1 without Zvfbfa.
+    Added `psm=1` disclosed floating-point group reduction using the RISC-V Bulk Normalization
+    Algorithm (RVBNA, `zvvm_rvbna.sail`, supporting full and MX-shortened groups across IEEE and OFP
+    formats with exact scaling before terminal rounding) and per-geometry `(SEW, W, lambda) -> (G, psm, rnd)`
+    configuration overrides (`extensions.Zvvm.fp_partial_sum_mode` and `extensions.Zvvm.fp_gemm_overrides`).
 
 - Updates to the [configuration file](../config/config.json.in):
   - The WARL behavior of a reserved or unimplemented encoding written to `mstatus.MPP`
@@ -49,6 +95,16 @@
     specified, see `base.envcfg.menvcfg_legal_cbie`,
     `base.envcfg.senvcfg_legal_cbie` and `base.envcfg.henvcfg_legal_cbie`.
     Writes of unsupported encodings now leave the field unchanged.
+  - Configuration option `extensions.Zvfbfa.supported` has been added for the experimental Zvfbfa extension.
+  - Configuration options have been added for the experimental Integrated Matrix Extension
+    (IME / Zvvm family): the 13 individual integer extensions `extensions.Zvvi*mm`,
+    the 18 individual floating-point extensions `extensions.Zvv*mm` (including the 9 `extensions.Zvvofp*mm`
+    extensions), the 16 floating-point microscaling extensions `extensions.Zvvx*mm` and `extensions.Zvvxn*mm`,
+    the 14 integer-input microscaling extensions `extensions.Zvvxi*mm` and `extensions.Zvvxni*mm`,
+    `extensions.Zvvmtls`, `extensions.Zvvmttls`, and `extensions.Zvvm` parameters
+    (`supported_lambda`, `fp_group_size_exp`, `fp_partial_sum_mode`, `fp_partial_sum_rounding`,
+    `fp_gemm_overrides`, `ofp8_overflow`).
+    `extensions.Zvvmm` and `extensions.Zvvfmm` are derived from individual extensions.
 
 - The command line interface has been updated:
   - The `--version` command-line option now shows the `git` version

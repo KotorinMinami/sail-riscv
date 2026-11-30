@@ -308,6 +308,85 @@ private function check_vlen_elen() -> bool = {
   true
 }
 
+private function ime_override_has_key(
+  entries : list(FpGemmOverride),
+  sew : int,
+  w : int,
+  lambda : int
+) -> bool =
+  match entries {
+    [||] => false,
+    e :: rest =>
+      (e.sew == sew & e.w == w & e.lambda == lambda) | ime_override_has_key(rest, sew, w, lambda)
+  }
+
+private function check_ime_fp_gemm_overrides(entries : list(FpGemmOverride)) -> bool =
+  match entries {
+    [||] => true,
+    e :: rest => {
+      var entry_ok : bool = true;
+      if not(e.sew == 8 | e.sew == 16 | e.sew == 32 | e.sew == 64) then {
+        entry_ok = false;
+        print_endline("extensions.Zvvm.fp_gemm_overrides entry has invalid sew (" ^ dec_str(e.sew) ^ "); must be 8, 16, 32, or 64.");
+      };
+      if not(e.w == 1 | e.w == 2 | e.w == 4 | e.w == 8) then {
+        entry_ok = false;
+        print_endline("extensions.Zvvm.fp_gemm_overrides entry has invalid w (" ^ dec_str(e.w) ^ "); must be 1, 2, 4, or 8.");
+      };
+      let lambda_ok : bool =
+        e.lambda == 1 | e.lambda == 2 | e.lambda == 4 | e.lambda == 8 |
+        e.lambda == 16 | e.lambda == 32 | e.lambda == 64;
+      if not(lambda_ok) then {
+        entry_ok = false;
+        print_endline("extensions.Zvvm.fp_gemm_overrides entry has invalid lambda (" ^ dec_str(e.lambda) ^ "); must be a power of two in 1..64.");
+      };
+      let grp_ok : bool =
+        if e.group_size_exp < 0 | e.group_size_exp > 6 then false
+        else {
+          let g_size : int = match e.group_size_exp {
+            0 => 1,
+            1 => 2,
+            2 => 4,
+            3 => 8,
+            4 => 16,
+            5 => 32,
+            6 => 64,
+            _ => 128
+          };
+          not(lambda_ok) | g_size <= e.lambda
+        };
+      if not(grp_ok) then {
+        entry_ok = false;
+        print_endline("extensions.Zvvm.fp_gemm_overrides entry has invalid group_size_exp (" ^ dec_str(e.group_size_exp) ^ ") for lambda=" ^ dec_str(e.lambda) ^ "; must satisfy 0 <= exp and 2^exp <= lambda.");
+      };
+      if not(e.partial_sum_mode == "Exact" | e.partial_sum_mode == "Rvbna") then {
+        entry_ok = false;
+        print_endline("extensions.Zvvm.fp_gemm_overrides entry has invalid partial_sum_mode (\"" ^ e.partial_sum_mode ^ "\"); must be \"Exact\" or \"Rvbna\".");
+      };
+      if ime_override_has_key(rest, e.sew, e.w, e.lambda) then {
+        entry_ok = false;
+        print_endline("extensions.Zvvm.fp_gemm_overrides contains duplicate entry for (sew=" ^ dec_str(e.sew) ^ ", w=" ^ dec_str(e.w) ^ ", lambda=" ^ dec_str(e.lambda) ^ ").");
+      };
+      check_ime_fp_gemm_overrides(rest) & entry_ok
+    }
+  }
+
+private function check_ime_lambda_config() -> bool = {
+  var valid : bool = true;
+  foreach (SEW_pow from 3 to 6) {
+    let mask = ime_lambda_config_mask(SEW_pow);
+    let name = "extensions.Zvvm.supported_lambda.sew" ^ dec_str(2 ^ SEW_pow);
+    if mask < 0 | mask > 127 then {
+      valid = false;
+      print_endline(name ^ " (" ^ dec_str(mask) ^ ") must be within [0, 127].");
+    } else if SEW_pow <= elen_exp & ime_legal_sew(SEW_pow) & not(ime_any_lambda_supported(SEW_pow)) then {
+      valid = false;
+      print_endline(name ^ " (" ^ dec_str(mask) ^ ") must support at least one lambda permitted for VLEN=" ^ dec_str(vlen) ^ ".");
+    }
+  };
+  valid
+}
+
 private function check_vext_config() -> bool = {
   var valid : bool = true;
   // Standard Vector Extensions
@@ -409,6 +488,437 @@ private function check_vext_config() -> bool = {
     valid = false;
     print_endline("Zvabd is enabled but Zve32x is disabled: Zvabd requires Zve32x.");
   };
+  // Integrated Matrix Extension (IME / Zvvm family)
+  if (config extensions.Zvvi4i8mm.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvi4i8mm is enabled but Zve32x is disabled: Zvvi4i8mm requires Zve32x.");
+  };
+  if (config extensions.Zvvi4i16mm.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvi4i16mm is enabled but Zve32x is disabled: Zvvi4i16mm requires Zve32x.");
+  };
+  if (config extensions.Zvvi4i32mm.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvi4i32mm is enabled but Zve32x is disabled: Zvvi4i32mm requires Zve32x.");
+  };
+  if (config extensions.Zvvi8mm.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvi8mm is enabled but Zve32x is disabled: Zvvi8mm requires Zve32x.");
+  };
+  if (config extensions.Zvvi8i16mm.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvi8i16mm is enabled but Zve32x is disabled: Zvvi8i16mm requires Zve32x.");
+  };
+  if (config extensions.Zvvi8i32mm.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvi8i32mm is enabled but Zve32x is disabled: Zvvi8i32mm requires Zve32x.");
+  };
+  if (config extensions.Zvvi8i64mm.supported : bool) & not(hartSupports(Ext_Zve64x)) then {
+    valid = false;
+    print_endline("Zvvi8i64mm is enabled but Zve64x is disabled: Zvvi8i64mm requires Zve64x.");
+  };
+  if (config extensions.Zvvi16mm.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvi16mm is enabled but Zve32x is disabled: Zvvi16mm requires Zve32x.");
+  };
+  if (config extensions.Zvvi16i32mm.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvi16i32mm is enabled but Zve32x is disabled: Zvvi16i32mm requires Zve32x.");
+  };
+  if (config extensions.Zvvi16i64mm.supported : bool) & not(hartSupports(Ext_Zve64x)) then {
+    valid = false;
+    print_endline("Zvvi16i64mm is enabled but Zve64x is disabled: Zvvi16i64mm requires Zve64x.");
+  };
+  if (config extensions.Zvvi32mm.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvi32mm is enabled but Zve32x is disabled: Zvvi32mm requires Zve32x.");
+  };
+  if (config extensions.Zvvi32i64mm.supported : bool) & not(hartSupports(Ext_Zve64x)) then {
+    valid = false;
+    print_endline("Zvvi32i64mm is enabled but Zve64x is disabled: Zvvi32i64mm requires Zve64x.");
+  };
+  if (config extensions.Zvvi64mm.supported : bool) & not(hartSupports(Ext_Zve64x)) then {
+    valid = false;
+    print_endline("Zvvi64mm is enabled but Zve64x is disabled: Zvvi64mm requires Zve64x.");
+  };
+  if (config extensions.Zvvfp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvfp16mm is enabled but Zve32f is disabled: Zvvfp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvfp16fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvfp16fp32mm is enabled but Zve32f is disabled: Zvvfp16fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvfp16fp64mm.supported : bool) & not(hartSupports(Ext_Zve64d)) then {
+    valid = false;
+    print_endline("Zvvfp16fp64mm is enabled but Zve64d is disabled: Zvvfp16fp64mm requires Zve64d.");
+  };
+  if (config extensions.Zvvbf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvbf16mm is enabled but Zve32f is disabled: Zvvbf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvbf16fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvbf16fp32mm is enabled but Zve32f is disabled: Zvvbf16fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvbf16fp64mm.supported : bool) & not(hartSupports(Ext_Zve64d)) then {
+    valid = false;
+    print_endline("Zvvbf16fp64mm is enabled but Zve64d is disabled: Zvvbf16fp64mm requires Zve64d.");
+  };
+  if (config extensions.Zvvfp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvfp32mm is enabled but Zve32f is disabled: Zvvfp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvfp32fp64mm.supported : bool) & not(hartSupports(Ext_Zve64d)) then {
+    valid = false;
+    print_endline("Zvvfp32fp64mm is enabled but Zve64d is disabled: Zvvfp32fp64mm requires Zve64d.");
+  };
+  if (config extensions.Zvvfp64mm.supported : bool) & not(hartSupports(Ext_Zve64d)) then {
+    valid = false;
+    print_endline("Zvvfp64mm is enabled but Zve64d is disabled: Zvvfp64mm requires Zve64d.");
+  };
+  if (config extensions.Zvvofp4ofp8mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvofp4ofp8mm is enabled but Zve32f is disabled: Zvvofp4ofp8mm requires Zve32f.");
+  };
+  if (config extensions.Zvvofp4fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvofp4fp16mm is enabled but Zve32f is disabled: Zvvofp4fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvofp4bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvofp4bf16mm is enabled but Zve32f is disabled: Zvvofp4bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvofp4fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvofp4fp32mm is enabled but Zve32f is disabled: Zvvofp4fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvofp8mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvofp8mm is enabled but Zve32f is disabled: Zvvofp8mm requires Zve32f.");
+  };
+  if (config extensions.Zvvofp8fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvofp8fp16mm is enabled but Zve32f is disabled: Zvvofp8fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvofp8bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvofp8bf16mm is enabled but Zve32f is disabled: Zvvofp8bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvofp8fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvofp8fp32mm is enabled but Zve32f is disabled: Zvvofp8fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvofp8fp64mm.supported : bool) & not(hartSupports(Ext_Zve64d)) then {
+    valid = false;
+    print_endline("Zvvofp8fp64mm is enabled but Zve64d is disabled: Zvvofp8fp64mm requires Zve64d.");
+  };
+  if (config extensions.Zvvxofp4ofp8mm.supported : bool) & not(config extensions.Zvvofp4ofp8mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxofp4ofp8mm is enabled but Zvvofp4ofp8mm is disabled: Zvvxofp4ofp8mm requires Zvvofp4ofp8mm.");
+  };
+  if (config extensions.Zvvxofp4ofp8mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxofp4ofp8mm is enabled but Zve32f is disabled: Zvvxofp4ofp8mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxofp4fp16mm.supported : bool) & not(config extensions.Zvvofp4fp16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxofp4fp16mm is enabled but Zvvofp4fp16mm is disabled: Zvvxofp4fp16mm requires Zvvofp4fp16mm.");
+  };
+  if (config extensions.Zvvxofp4fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxofp4fp16mm is enabled but Zve32f is disabled: Zvvxofp4fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxofp4bf16mm.supported : bool) & not(config extensions.Zvvofp4bf16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxofp4bf16mm is enabled but Zvvofp4bf16mm is disabled: Zvvxofp4bf16mm requires Zvvofp4bf16mm.");
+  };
+  if (config extensions.Zvvxofp4bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxofp4bf16mm is enabled but Zve32f is disabled: Zvvxofp4bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxofp4fp32mm.supported : bool) & not(config extensions.Zvvofp4fp32mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxofp4fp32mm is enabled but Zvvofp4fp32mm is disabled: Zvvxofp4fp32mm requires Zvvofp4fp32mm.");
+  };
+  if (config extensions.Zvvxofp4fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxofp4fp32mm is enabled but Zve32f is disabled: Zvvxofp4fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxofp8fp16mm.supported : bool) & not(config extensions.Zvvofp8fp16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxofp8fp16mm is enabled but Zvvofp8fp16mm is disabled: Zvvxofp8fp16mm requires Zvvofp8fp16mm.");
+  };
+  if (config extensions.Zvvxofp8fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxofp8fp16mm is enabled but Zve32f is disabled: Zvvxofp8fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxofp8bf16mm.supported : bool) & not(config extensions.Zvvofp8bf16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxofp8bf16mm is enabled but Zvvofp8bf16mm is disabled: Zvvxofp8bf16mm requires Zvvofp8bf16mm.");
+  };
+  if (config extensions.Zvvxofp8bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxofp8bf16mm is enabled but Zve32f is disabled: Zvvxofp8bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxofp8fp32mm.supported : bool) & not(config extensions.Zvvofp8fp32mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxofp8fp32mm is enabled but Zvvofp8fp32mm is disabled: Zvvxofp8fp32mm requires Zvvofp8fp32mm.");
+  };
+  if (config extensions.Zvvxofp8fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxofp8fp32mm is enabled but Zve32f is disabled: Zvvxofp8fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxofp8fp64mm.supported : bool) & not(config extensions.Zvvofp8fp64mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxofp8fp64mm is enabled but Zvvofp8fp64mm is disabled: Zvvxofp8fp64mm requires Zvvofp8fp64mm.");
+  };
+  if (config extensions.Zvvxofp8fp64mm.supported : bool) & not(hartSupports(Ext_Zve64d)) then {
+    valid = false;
+    print_endline("Zvvxofp8fp64mm is enabled but Zve64d is disabled: Zvvxofp8fp64mm requires Zve64d.");
+  };
+  if (config extensions.Zvvxnofp4ofp8mm.supported : bool) & not(config extensions.Zvvxofp4ofp8mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxnofp4ofp8mm is enabled but Zvvxofp4ofp8mm is disabled: Zvvxnofp4ofp8mm requires Zvvxofp4ofp8mm.");
+  };
+  if (config extensions.Zvvxnofp4ofp8mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxnofp4ofp8mm is enabled but Zve32f is disabled: Zvvxnofp4ofp8mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxnofp4fp16mm.supported : bool) & not(config extensions.Zvvxofp4fp16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxnofp4fp16mm is enabled but Zvvxofp4fp16mm is disabled: Zvvxnofp4fp16mm requires Zvvxofp4fp16mm.");
+  };
+  if (config extensions.Zvvxnofp4fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxnofp4fp16mm is enabled but Zve32f is disabled: Zvvxnofp4fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxnofp4bf16mm.supported : bool) & not(config extensions.Zvvxofp4bf16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxnofp4bf16mm is enabled but Zvvxofp4bf16mm is disabled: Zvvxnofp4bf16mm requires Zvvxofp4bf16mm.");
+  };
+  if (config extensions.Zvvxnofp4bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxnofp4bf16mm is enabled but Zve32f is disabled: Zvvxnofp4bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxnofp4fp32mm.supported : bool) & not(config extensions.Zvvxofp4fp32mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxnofp4fp32mm is enabled but Zvvxofp4fp32mm is disabled: Zvvxnofp4fp32mm requires Zvvxofp4fp32mm.");
+  };
+  if (config extensions.Zvvxnofp4fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxnofp4fp32mm is enabled but Zve32f is disabled: Zvvxnofp4fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxnofp8fp16mm.supported : bool) & not(config extensions.Zvvxofp8fp16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxnofp8fp16mm is enabled but Zvvxofp8fp16mm is disabled: Zvvxnofp8fp16mm requires Zvvxofp8fp16mm.");
+  };
+  if (config extensions.Zvvxnofp8fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxnofp8fp16mm is enabled but Zve32f is disabled: Zvvxnofp8fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxnofp8bf16mm.supported : bool) & not(config extensions.Zvvxofp8bf16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxnofp8bf16mm is enabled but Zvvxofp8bf16mm is disabled: Zvvxnofp8bf16mm requires Zvvxofp8bf16mm.");
+  };
+  if (config extensions.Zvvxnofp8bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxnofp8bf16mm is enabled but Zve32f is disabled: Zvvxnofp8bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxnofp8fp32mm.supported : bool) & not(config extensions.Zvvxofp8fp32mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxnofp8fp32mm is enabled but Zvvxofp8fp32mm is disabled: Zvvxnofp8fp32mm requires Zvvxofp8fp32mm.");
+  };
+  if (config extensions.Zvvxnofp8fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxnofp8fp32mm is enabled but Zve32f is disabled: Zvvxnofp8fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxnofp8fp64mm.supported : bool) & not(config extensions.Zvvxofp8fp64mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxnofp8fp64mm is enabled but Zvvxofp8fp64mm is disabled: Zvvxnofp8fp64mm requires Zvvxofp8fp64mm.");
+  };
+  if (config extensions.Zvvxnofp8fp64mm.supported : bool) & not(hartSupports(Ext_Zve64d)) then {
+    valid = false;
+    print_endline("Zvvxnofp8fp64mm is enabled but Zve64d is disabled: Zvvxnofp8fp64mm requires Zve64d.");
+  };
+  if (config extensions.Zvvxi8fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxi8fp16mm is enabled but Zve32f is disabled: Zvvxi8fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxi8bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxi8bf16mm is enabled but Zve32f is disabled: Zvvxi8bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxi8fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxi8fp32mm is enabled but Zve32f is disabled: Zvvxi8fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxi8fp64mm.supported : bool) & not(hartSupports(Ext_Zve64d)) then {
+    valid = false;
+    print_endline("Zvvxi8fp64mm is enabled but Zve64d is disabled: Zvvxi8fp64mm requires Zve64d.");
+  };
+  if (config extensions.Zvvxi4fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxi4fp16mm is enabled but Zve32f is disabled: Zvvxi4fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxi4bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxi4bf16mm is enabled but Zve32f is disabled: Zvvxi4bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxi4fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxi4fp32mm is enabled but Zve32f is disabled: Zvvxi4fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxni8fp16mm.supported : bool) & not(config extensions.Zvvxi8fp16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxni8fp16mm is enabled but Zvvxi8fp16mm is disabled: Zvvxni8fp16mm requires Zvvxi8fp16mm.");
+  };
+  if (config extensions.Zvvxni8fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxni8fp16mm is enabled but Zve32f is disabled: Zvvxni8fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxni8bf16mm.supported : bool) & not(config extensions.Zvvxi8bf16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxni8bf16mm is enabled but Zvvxi8bf16mm is disabled: Zvvxni8bf16mm requires Zvvxi8bf16mm.");
+  };
+  if (config extensions.Zvvxni8bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxni8bf16mm is enabled but Zve32f is disabled: Zvvxni8bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxni8fp32mm.supported : bool) & not(config extensions.Zvvxi8fp32mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxni8fp32mm is enabled but Zvvxi8fp32mm is disabled: Zvvxni8fp32mm requires Zvvxi8fp32mm.");
+  };
+  if (config extensions.Zvvxni8fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxni8fp32mm is enabled but Zve32f is disabled: Zvvxni8fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxni8fp64mm.supported : bool) & not(config extensions.Zvvxi8fp64mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxni8fp64mm is enabled but Zvvxi8fp64mm is disabled: Zvvxni8fp64mm requires Zvvxi8fp64mm.");
+  };
+  if (config extensions.Zvvxni8fp64mm.supported : bool) & not(hartSupports(Ext_Zve64d)) then {
+    valid = false;
+    print_endline("Zvvxni8fp64mm is enabled but Zve64d is disabled: Zvvxni8fp64mm requires Zve64d.");
+  };
+  if (config extensions.Zvvxni4fp16mm.supported : bool) & not(config extensions.Zvvxi4fp16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxni4fp16mm is enabled but Zvvxi4fp16mm is disabled: Zvvxni4fp16mm requires Zvvxi4fp16mm.");
+  };
+  if (config extensions.Zvvxni4fp16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxni4fp16mm is enabled but Zve32f is disabled: Zvvxni4fp16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxni4bf16mm.supported : bool) & not(config extensions.Zvvxi4bf16mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxni4bf16mm is enabled but Zvvxi4bf16mm is disabled: Zvvxni4bf16mm requires Zvvxi4bf16mm.");
+  };
+  if (config extensions.Zvvxni4bf16mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxni4bf16mm is enabled but Zve32f is disabled: Zvvxni4bf16mm requires Zve32f.");
+  };
+  if (config extensions.Zvvxni4fp32mm.supported : bool) & not(config extensions.Zvvxi4fp32mm.supported : bool) then {
+    valid = false;
+    print_endline("Zvvxni4fp32mm is enabled but Zvvxi4fp32mm is disabled: Zvvxni4fp32mm requires Zvvxi4fp32mm.");
+  };
+  if (config extensions.Zvvxni4fp32mm.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
+    valid = false;
+    print_endline("Zvvxni4fp32mm is enabled but Zve32f is disabled: Zvvxni4fp32mm requires Zve32f.");
+  };
+  if (config extensions.Zvvmtls.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvmtls is enabled but Zve32x is disabled: Zvvmtls requires Zve32x.");
+  };
+  if (config extensions.Zvvmttls.supported : bool) & not(hartSupports(Ext_Zve32x)) then {
+    valid = false;
+    print_endline("Zvvmttls is enabled but Zve32x is disabled: Zvvmttls requires Zve32x.");
+  };
+  let any_int : bool =
+    (config extensions.Zvvi4i8mm.supported : bool) |
+    (config extensions.Zvvi4i16mm.supported : bool) |
+    (config extensions.Zvvi4i32mm.supported : bool) |
+    (config extensions.Zvvi8mm.supported : bool) |
+    (config extensions.Zvvi8i16mm.supported : bool) |
+    (config extensions.Zvvi8i32mm.supported : bool) |
+    (config extensions.Zvvi8i64mm.supported : bool) |
+    (config extensions.Zvvi16mm.supported : bool) |
+    (config extensions.Zvvi16i32mm.supported : bool) |
+    (config extensions.Zvvi16i64mm.supported : bool) |
+    (config extensions.Zvvi32mm.supported : bool) |
+    (config extensions.Zvvi32i64mm.supported : bool) |
+    (config extensions.Zvvi64mm.supported : bool);
+  let any_fp_std : bool =
+    (config extensions.Zvvfp16mm.supported : bool) |
+    (config extensions.Zvvfp16fp32mm.supported : bool) |
+    (config extensions.Zvvfp16fp64mm.supported : bool) |
+    (config extensions.Zvvbf16mm.supported : bool) |
+    (config extensions.Zvvbf16fp32mm.supported : bool) |
+    (config extensions.Zvvbf16fp64mm.supported : bool) |
+    (config extensions.Zvvfp32mm.supported : bool) |
+    (config extensions.Zvvfp32fp64mm.supported : bool) |
+    (config extensions.Zvvfp64mm.supported : bool);
+  let any_fp_ofp : bool =
+    (config extensions.Zvvofp4ofp8mm.supported : bool) |
+    (config extensions.Zvvofp4fp16mm.supported : bool) |
+    (config extensions.Zvvofp4bf16mm.supported : bool) |
+    (config extensions.Zvvofp4fp32mm.supported : bool) |
+    (config extensions.Zvvofp8mm.supported : bool) |
+    (config extensions.Zvvofp8fp16mm.supported : bool) |
+    (config extensions.Zvvofp8bf16mm.supported : bool) |
+    (config extensions.Zvvofp8fp32mm.supported : bool) |
+    (config extensions.Zvvofp8fp64mm.supported : bool);
+  let any_fp_mx : bool =
+    (config extensions.Zvvxofp4ofp8mm.supported : bool) |
+    (config extensions.Zvvxofp4fp16mm.supported : bool) |
+    (config extensions.Zvvxofp4bf16mm.supported : bool) |
+    (config extensions.Zvvxofp4fp32mm.supported : bool) |
+    (config extensions.Zvvxofp8fp16mm.supported : bool) |
+    (config extensions.Zvvxofp8bf16mm.supported : bool) |
+    (config extensions.Zvvxofp8fp32mm.supported : bool) |
+    (config extensions.Zvvxofp8fp64mm.supported : bool) |
+    (config extensions.Zvvxnofp4ofp8mm.supported : bool) |
+    (config extensions.Zvvxnofp4fp16mm.supported : bool) |
+    (config extensions.Zvvxnofp4bf16mm.supported : bool) |
+    (config extensions.Zvvxnofp4fp32mm.supported : bool) |
+    (config extensions.Zvvxnofp8fp16mm.supported : bool) |
+    (config extensions.Zvvxnofp8bf16mm.supported : bool) |
+    (config extensions.Zvvxnofp8fp32mm.supported : bool) |
+    (config extensions.Zvvxnofp8fp64mm.supported : bool);
+  let any_int_mx : bool =
+    (config extensions.Zvvxi8fp16mm.supported : bool) |
+    (config extensions.Zvvxi8bf16mm.supported : bool) |
+    (config extensions.Zvvxi8fp32mm.supported : bool) |
+    (config extensions.Zvvxi8fp64mm.supported : bool) |
+    (config extensions.Zvvxi4fp16mm.supported : bool) |
+    (config extensions.Zvvxi4bf16mm.supported : bool) |
+    (config extensions.Zvvxi4fp32mm.supported : bool) |
+    (config extensions.Zvvxni8fp16mm.supported : bool) |
+    (config extensions.Zvvxni8bf16mm.supported : bool) |
+    (config extensions.Zvvxni8fp32mm.supported : bool) |
+    (config extensions.Zvvxni8fp64mm.supported : bool) |
+    (config extensions.Zvvxni4fp16mm.supported : bool) |
+    (config extensions.Zvvxni4bf16mm.supported : bool) |
+    (config extensions.Zvvxni4fp32mm.supported : bool);
+  let any_tls : bool =
+    (config extensions.Zvvmtls.supported : bool) |
+    (config extensions.Zvvmttls.supported : bool);
+  if any_int | any_fp_std | any_fp_ofp | any_fp_mx | any_int_mx | any_tls then {
+    if not(check_ime_lambda_config()) then valid = false;
+    let fp_grp_exp = config extensions.Zvvm.fp_group_size_exp : int;
+    if fp_grp_exp < 0 then {
+      valid = false;
+      print_endline("extensions.Zvvm.fp_group_size_exp (" ^ dec_str(fp_grp_exp) ^ ") must be >= 0.");
+    };
+    let _ : Ofp8Overflow = config extensions.Zvvm.ofp8_overflow;
+  };
+  let fp_psm_mode = config extensions.Zvvm.fp_partial_sum_mode : string;
+  if not(fp_psm_mode == "Exact" | fp_psm_mode == "Rvbna") then {
+    valid = false;
+    print_endline("extensions.Zvvm.fp_partial_sum_mode (\"" ^ fp_psm_mode ^ "\") must be \"Exact\" or \"Rvbna\".");
+  };
+  let _ : FpPartialSumRounding = config extensions.Zvvm.fp_partial_sum_rounding;
+  let fp_gemm_overrides = config extensions.Zvvm.fp_gemm_overrides : list(FpGemmOverride);
+  if not(check_ime_fp_gemm_overrides(fp_gemm_overrides)) then valid = false;
   valid;
 }
 
@@ -697,6 +1207,10 @@ private function check_misc_extension_dependencies() -> bool = {
   if (config extensions.Zicfiss.supported : bool) & not((config extensions.Zicsr.supported : bool) & (config extensions.Zimop.supported : bool) & ((config extensions.Zaamo.supported : bool) | (config extensions.A.supported : bool))) then {
     valid = false;
     print_endline("The Zicfiss extension is enabled but one or more of Zicsr, Zimop and (Zaamo or A) are disabled: supporting Zicfiss requires Zicsr, Zimop and (Zaamo or A).");
+  };
+  if (config extensions.Zvfbfa.supported : bool) & (not(hartSupports(Ext_Zve32f)) | not(hartSupports(Ext_Zfbfmin))) then {
+    valid = false;
+    print_endline("The Zvfbfa extension is enabled but either Zve32f or Zfbfmin is disabled: supporting Zvfbfa requires Zve32f and Zfbfmin.");
   };
   if (config extensions.Zvfbfmin.supported : bool) & not(hartSupports(Ext_Zve32f)) then {
     valid = false;

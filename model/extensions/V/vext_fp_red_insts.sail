@@ -23,7 +23,7 @@ mapping encdec_rfvvfunct6 : rfvvfunct6 <-> bits(6) = {
 
 mapping clause encdec = RFVVTYPE(funct6, vm, vs2, vs1, vd)
   <-> encdec_rfvvfunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_vreg(vs1) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()      & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -96,7 +96,7 @@ mapping encdec_rfwvvfunct6 : rfwvvfunct6 <-> bits(6) = {
 
 mapping clause encdec = RFWVVTYPE(funct6, vm, vs2, vs1, vd)
   <-> encdec_rfwvvfunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_vreg(vs1) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()      & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 32)
 
 // `funct6` selects between the ordered (`vfredosum`) and unordered

@@ -24,7 +24,7 @@ mapping encdec_fvvmfunct6 : fvvmfunct6 <-> bits(6) = {
 
 mapping clause encdec = FVVMTYPE(funct6, vm, vs2, vs1, vd)
   <-> encdec_fvvmfunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_vreg(vs1) @ 0b001 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -39,7 +39,8 @@ function clause execute FVVMTYPE(funct6, vm, vs2, vs1, vd) = {
      not(valid_reg_group(vs1, LMUL_pow)) |
      not(valid_reg_group(vs2, LMUL_pow)) |
      not(valid_vm_src_overlap(vm, vs1, SEW)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fvvm_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW != 8);
@@ -97,7 +98,7 @@ mapping encdec_fvfmfunct6 : fvfmfunct6 <-> bits(6) = {
 
 mapping clause encdec = FVFMTYPE(funct6, vm, vs2, rs1, vd)
   <-> encdec_fvfmfunct6(funct6) @ vm @ encdec_vreg(vs2) @ encdec_freg(rs1) @ 0b101 @ encdec_vreg(vd) @ 0b1010111
-  when (currentlyEnabled(Ext_Zvfh)   & get_sew() == 16)
+  when (vext_fp_sew16_enabled()   & get_sew() == 16)
      | (currentlyEnabled(Ext_Zve32f) & get_sew() == 32)
      | (currentlyEnabled(Ext_Zve64d) & get_sew() == 64)
 
@@ -110,7 +111,8 @@ function clause execute FVFMTYPE(funct6, vm, vs2, rs1, vd) = {
   if illegal_vstart(VSTART_ARITH, num_elem, LMUL_pow) |
      illegal_fp_vd_unmasked(SEW, rm_3b) |
      not(valid_reg_group(vs2, LMUL_pow)) |
-     not(valid_vm_src_overlap(vm, vs2, SEW))
+     not(valid_vm_src_overlap(vm, vs2, SEW)) |
+     (vtype[altfmt] == 0b1 & (not(currentlyEnabled(Ext_Zvfbfa)) | SEW != 16 | not(zvfbfa_fvfm_legal(funct6))))
   then return Illegal_Instruction();
 
   assert(SEW != 8);

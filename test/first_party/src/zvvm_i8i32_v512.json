@@ -1,0 +1,13 @@
+{
+  "extensions": {
+    "V": {
+      "vlen_exp": 9
+    },
+    "Zvvi8i32mm": {
+      "supported": true
+    },
+    "Zvvmtls": {
+      "supported": true
+    }
+  }
+}

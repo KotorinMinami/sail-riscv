@@ -1,0 +1,19 @@
+{
+  "extensions": {
+    "V": {
+      "vlen_exp": 9
+    },
+    "Zvvofp8mm": {
+      "supported": true
+    },
+    "Zvvmtls": {
+      "supported": true
+    },
+    "Zvvmttls": {
+      "supported": true
+    },
+    "Zvvm": {
+      "ofp8_overflow": "Non_saturate"
+    }
+  }
+}

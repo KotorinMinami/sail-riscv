@@ -1018,6 +1018,9 @@
     "Zvabd": {
       "supported": true
     },
+    "Zvfbfa": {
+      "supported": false
+    },
     "Zvfbfmin": {
       "supported": true
     },
@@ -1059,6 +1062,219 @@
     },
     "Zvkt": {
       "supported": true
+    },
+    "Zvvi4i8mm": {
+      "supported": false
+    },
+    "Zvvi4i16mm": {
+      "supported": false
+    },
+    "Zvvi4i32mm": {
+      "supported": false
+    },
+    "Zvvi8mm": {
+      "supported": false
+    },
+    "Zvvi8i16mm": {
+      "supported": false
+    },
+    "Zvvi8i32mm": {
+      "supported": false
+    },
+    "Zvvi8i64mm": {
+      "supported": false
+    },
+    "Zvvi16mm": {
+      "supported": false
+    },
+    "Zvvi16i32mm": {
+      "supported": false
+    },
+    "Zvvi16i64mm": {
+      "supported": false
+    },
+    "Zvvi32mm": {
+      "supported": false
+    },
+    "Zvvi32i64mm": {
+      "supported": false
+    },
+    "Zvvi64mm": {
+      "supported": false
+    },
+    "Zvvfp16mm": {
+      "supported": false
+    },
+    "Zvvfp16fp32mm": {
+      "supported": false
+    },
+    "Zvvfp16fp64mm": {
+      "supported": false
+    },
+    "Zvvbf16mm": {
+      "supported": false
+    },
+    "Zvvbf16fp32mm": {
+      "supported": false
+    },
+    "Zvvbf16fp64mm": {
+      "supported": false
+    },
+    "Zvvfp32mm": {
+      "supported": false
+    },
+    "Zvvfp32fp64mm": {
+      "supported": false
+    },
+    "Zvvfp64mm": {
+      "supported": false
+    },
+    "Zvvofp4ofp8mm": {
+      "supported": false
+    },
+    "Zvvofp4fp16mm": {
+      "supported": false
+    },
+    "Zvvofp4bf16mm": {
+      "supported": false
+    },
+    "Zvvofp4fp32mm": {
+      "supported": false
+    },
+    "Zvvofp8mm": {
+      "supported": false
+    },
+    "Zvvofp8fp16mm": {
+      "supported": false
+    },
+    "Zvvofp8bf16mm": {
+      "supported": false
+    },
+    "Zvvofp8fp32mm": {
+      "supported": false
+    },
+    "Zvvofp8fp64mm": {
+      "supported": false
+    },
+    "Zvvxofp4ofp8mm": {
+      "supported": false
+    },
+    "Zvvxofp4fp16mm": {
+      "supported": false
+    },
+    "Zvvxofp4bf16mm": {
+      "supported": false
+    },
+    "Zvvxofp4fp32mm": {
+      "supported": false
+    },
+    "Zvvxofp8fp16mm": {
+      "supported": false
+    },
+    "Zvvxofp8bf16mm": {
+      "supported": false
+    },
+    "Zvvxofp8fp32mm": {
+      "supported": false
+    },
+    "Zvvxofp8fp64mm": {
+      "supported": false
+    },
+    "Zvvxnofp4ofp8mm": {
+      "supported": false
+    },
+    "Zvvxnofp4fp16mm": {
+      "supported": false
+    },
+    "Zvvxnofp4bf16mm": {
+      "supported": false
+    },
+    "Zvvxnofp4fp32mm": {
+      "supported": false
+    },
+    "Zvvxnofp8fp16mm": {
+      "supported": false
+    },
+    "Zvvxnofp8bf16mm": {
+      "supported": false
+    },
+    "Zvvxnofp8fp32mm": {
+      "supported": false
+    },
+    "Zvvxnofp8fp64mm": {
+      "supported": false
+    },
+    "Zvvxi8fp16mm": {
+      "supported": false
+    },
+    "Zvvxi8bf16mm": {
+      "supported": false
+    },
+    "Zvvxi8fp32mm": {
+      "supported": false
+    },
+    "Zvvxi8fp64mm": {
+      "supported": false
+    },
+    "Zvvxi4fp16mm": {
+      "supported": false
+    },
+    "Zvvxi4bf16mm": {
+      "supported": false
+    },
+    "Zvvxi4fp32mm": {
+      "supported": false
+    },
+    "Zvvxni8fp16mm": {
+      "supported": false
+    },
+    "Zvvxni8bf16mm": {
+      "supported": false
+    },
+    "Zvvxni8fp32mm": {
+      "supported": false
+    },
+    "Zvvxni8fp64mm": {
+      "supported": false
+    },
+    "Zvvxni4fp16mm": {
+      "supported": false
+    },
+    "Zvvxni4bf16mm": {
+      "supported": false
+    },
+    "Zvvxni4fp32mm": {
+      "supported": false
+    },
+    "Zvvmtls": {
+      "supported": false
+    },
+    "Zvvmttls": {
+      "supported": false
+    },
+    "Zvvm": {
+      // Bitmask of supported lambda values per SEW: bit i set means lambda = 2^i (i = 0..6) is supported.
+      // The mask is intersected with the architecturally permissible set (EMUL_C = VLEN/(SEW*lambda^2) in {1,2,4,8,16}),
+      // so 127 means "every permissible lambda".
+      "supported_lambda": { "sew8": 127, "sew16": 127, "sew32": 127, "sew64": 127 },
+      // IME floating-point MAC group size exponent: G = min(2^fp_group_size_exp, lambda), must be >= 0.
+      // Default 6 ensures G = lambda (single group covering the full step).
+      "fp_group_size_exp": 6,
+      // IME floating-point MAC partial sum reduction mode: "Exact" (psm=0, default) or "Rvbna" (psm=1).
+      "fp_partial_sum_mode": "Exact",
+      // IME floating-point MAC partial sum rounding mode: Exact, Round_to_odd, or Frm.
+      "fp_partial_sum_rounding": "Exact",
+      // Optional per-geometry (SEW, W, lambda) disclosure overrides. Each entry has:
+      // { "sew", "w", "lambda", "group_size_exp", "partial_sum_mode", "partial_sum_rounding" }.
+      // The first entry matching (sew, w, lambda) replaces the three global values above for
+      // unscaled and microscaled FP GEMM; integer-input MX is unaffected.
+      "fp_gemm_overrides": [],
+      // SPEC GAP (IME 5881091): OFP8 C output overflow behavior is not defined by the spec.
+      // Behavior chosen: "Saturate" (default) clamps finite results exceeding max normal to +/-max normal (E4M3 448, E5M2 57344);
+      // "Non_saturate" produces canonical NaN for E4M3 and follows IEEE overflow for E5M2.
+      // Industry basis: OCP OFP8 v1.0 defines saturating and non-saturating conversion modes;
+      // GEMM accelerators (e.g. NVIDIA Hopper/Blackwell cvt.rn.satfinite) default to saturating to max normal.
+      "ofp8_overflow": "Saturate"
     },
     "Ssccptr": {
       "supported": true

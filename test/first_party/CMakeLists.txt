@@ -151,6 +151,48 @@ add_first_party_override_test("test_mideleg_read_only_one.S" "mideleg_read_only_
 
 add_first_party_experimental_test("test_zilx.S")
 
+add_first_party_override_test("test_zvvm_vtype.S" "zvvm_v512.json")
+list(APPEND experimental_tests "test_zvvm_vtype.S")
+
+add_first_party_override_test("test_zvvm_tile_ls.S" "zvvm_v512.json")
+list(APPEND experimental_tests "test_zvvm_tile_ls.S")
+
+add_first_party_override_test("test_zvvmm.S" "zvvm_v512.json")
+list(APPEND experimental_tests "test_zvvmm.S")
+
+add_first_party_override_test("test_zvvmm_only_i8i32.S" "zvvm_i8i32_v512.json")
+list(APPEND experimental_tests "test_zvvmm_only_i8i32.S")
+
+add_first_party_override_test("test_zvfbfa.S" "zvfbfa.json")
+list(APPEND experimental_tests "test_zvfbfa.S")
+
+add_first_party_override_test("test_zvvfmm.S" "zvvm_fp_v512.json")
+list(APPEND experimental_tests "test_zvvfmm.S")
+
+add_first_party_override_test("test_zvvfmm_group_rnd.S" "zvvm_fp_g1_frm_v512.json")
+list(APPEND experimental_tests "test_zvvfmm_group_rnd.S")
+
+add_first_party_override_test("test_zvvfmm_ofp.S" "zvvm_ofp_v512.json")
+list(APPEND experimental_tests "test_zvvfmm_ofp.S")
+
+add_first_party_override_test("test_zvvfmm_ofp_non_sat.S" "zvvm_ofp_non_sat_v512.json")
+list(APPEND experimental_tests "test_zvvfmm_ofp_non_sat.S")
+
+add_first_party_override_test("test_zvvfmm_mx.S" "zvvm_mx_v512.json")
+list(APPEND experimental_tests "test_zvvfmm_mx.S")
+
+add_first_party_override_test("test_zvvfmm_mx_shortened.S" "zvvm_mx_g4_frm_v512.json")
+list(APPEND experimental_tests "test_zvvfmm_mx_shortened.S")
+
+add_first_party_override_test("test_zvvimx.S" "zvvm_intmx_v512.json")
+list(APPEND experimental_tests "test_zvvimx.S")
+
+add_first_party_override_test("test_zvvfmm_rvbna.S" "zvvm_rvbna_v512.json")
+list(APPEND experimental_tests "test_zvvfmm_rvbna.S")
+
+add_first_party_override_test("test_zvvfmm_rvbna_mx_rnd.S" "zvvm_rvbna_mx_rnd_v512.json")
+list(APPEND experimental_tests "test_zvvfmm_rvbna_mx_rnd.S")
+
 add_first_party_test_with_config("test_tval_truncate_invalid_physaddr.S" "rv64gcvh_zfbfmin" 64 "tval_truncate_invalid_physaddr.json")
 
 list(LENGTH tests tests_len)

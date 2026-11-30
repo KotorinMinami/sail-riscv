@@ -1,0 +1,79 @@
+{
+  "extensions": {
+    "V": {
+      "vlen_exp": 9
+    },
+    "Zvvofp4ofp8mm": {
+      "supported": true
+    },
+    "Zvvxofp4ofp8mm": {
+      "supported": true
+    },
+    "Zvvxnofp4ofp8mm": {
+      "supported": true
+    },
+    "Zvvofp4fp16mm": {
+      "supported": true
+    },
+    "Zvvxofp4fp16mm": {
+      "supported": true
+    },
+    "Zvvxnofp4fp16mm": {
+      "supported": true
+    },
+    "Zvvofp4bf16mm": {
+      "supported": true
+    },
+    "Zvvxofp4bf16mm": {
+      "supported": false
+    },
+    "Zvvxnofp4bf16mm": {
+      "supported": false
+    },
+    "Zvvofp4fp32mm": {
+      "supported": true
+    },
+    "Zvvxofp4fp32mm": {
+      "supported": true
+    },
+    "Zvvxnofp4fp32mm": {
+      "supported": true
+    },
+    "Zvvofp8mm": {
+      "supported": true
+    },
+    "Zvvofp8fp16mm": {
+      "supported": true
+    },
+    "Zvvxofp8fp16mm": {
+      "supported": true
+    },
+    "Zvvxnofp8fp16mm": {
+      "supported": true
+    },
+    "Zvvofp8bf16mm": {
+      "supported": true
+    },
+    "Zvvxofp8bf16mm": {
+      "supported": true
+    },
+    "Zvvxnofp8bf16mm": {
+      "supported": true
+    },
+    "Zvvofp8fp32mm": {
+      "supported": true
+    },
+    "Zvvxofp8fp32mm": {
+      "supported": true
+    },
+    "Zvvxnofp8fp32mm": {
+      "supported": true
+    },
+    "Zvvmtls": {
+      "supported": true
+    },
+    "Zvvmttls": {
+      "supported": true
+    }
+  }
+}

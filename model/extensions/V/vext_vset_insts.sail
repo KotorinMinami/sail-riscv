@@ -12,11 +12,13 @@
 // ******************************************************************************
 
 
-mapping sew_flag : string <-> bits(3) = {
-  "e8"    <-> 0b000,
-  "e16"   <-> 0b001,
-  "e32"   <-> 0b010,
-  "e64"   <-> 0b011,
+mapping sew_flag : string <-> (bits(3), bits(3)) = {
+  "e8alt"  <-> (0b000, 0b001),
+  "e16alt" <-> (0b001, 0b001),
+  "e8"     <-> (0b000, 0b000),
+  "e16"    <-> (0b001, 0b000),
+  "e32"    <-> (0b010, 0b000),
+  "e64"    <-> (0b011, 0b000),
 }
 
 mapping maybe_lmul_flag : string <-> bits(3) = {
@@ -40,16 +42,10 @@ mapping ma_flag : string <-> bits(1) = {
   sep() ^ "mu" <-> 0b0,
 }
 
-// For vsetvli and vsetivli, vtr = 0b000 is implicit in the assembly and
-// cannot be printed.
-val vtr_mnemonic : bits(3) <-> string
-function vtr_mnemonic_forwards(_vtr) = ""
-function vtr_mnemonic_forwards_matches(_vtr) = true
-
 mapping vtype_assembly : (bits(3), bits(1), bits(1), bits(3), bits(3)) <-> string = {
   // Mnemonics are preferable but there's no mnemonic for lmul=0b100.
-  (vtr, ma, ta, sew, lmul) <-> sew_flag(sew) ^ maybe_lmul_flag(lmul) ^ ta_flag(ta) ^ ma_flag(ma) ^ vtr_mnemonic(vtr)
-    when sew[2] != 0b1 & lmul != 0b100 & vtr == 0b000,
+  (vtr, ma, ta, sew, lmul) <-> sew_flag(sew, vtr) ^ maybe_lmul_flag(lmul) ^ ta_flag(ta) ^ ma_flag(ma)
+    when sew[2] != 0b1 & lmul != 0b100 & (vtr == 0b000 | (vtr == 0b001 & sew[1] != 0b1)),
   // However that is still potentially a legal instruction so you can
   // use an integer for the whole vtype in that case.
   (vtr, ma, ta, sew, lmul) <-> hex_bits_11(vtr @ ma @ ta @ sew @ lmul)
@@ -97,6 +93,11 @@ private function execute_vsetvl_type(
   ta : bits(1),
   sew : bits(3),
   lmul : bits(3),
+  req_lambda : bits(3),
+  req_bs : bits(1),
+  req_altfmt_A : bits(1),
+  req_altfmt_B : bits(1),
+  req_altfmt : bits(1),
   avl : xlenbits,
   requires_fixed_vlmax : bool,
   rd : regidx,
@@ -108,6 +109,11 @@ private function execute_vsetvl_type(
 
   let LMUL_pow_new = signed(lmul);
   let SEW_pow_new = unsigned(sew) + 3;
+
+  // Setting altfmt=1 with SEW >= 32 is reserved.
+  if req_altfmt == 0b1 & SEW_pow_new >= 5 then {
+    return handle_illegal_vtype(rd);
+  };
 
   let lmul_sew_ratio = get_lmul_pow() - get_sew_pow();
   let lmul_sew_ratio_new = LMUL_pow_new - SEW_pow_new;
@@ -128,8 +134,20 @@ private function execute_vsetvl_type(
   vl = to_bits(calculate_new_vl(avl, VLMAX));
   X(rd) = zero_extend(vl);
 
+  // The Zvvm vtype fields. lambda is WARL and depends on the new SEW,
+  // so it is selected from the request and the current value.
+  let (new_lambda, new_bs, new_altfmt_A, new_altfmt_B) : (bits(3), bits(1), bits(1), bits(1)) =
+    if ime_vtype_enabled()
+    then (ime_select_lambda(req_lambda, vtype[lambda], SEW_pow_new), req_bs, req_altfmt_A, req_altfmt_B)
+    else (0b000, 0b0, 0b0, 0b0);
+
   vtype = [Mk_Vtype(zeros()) with
     vill = 0b0,
+    lambda = new_lambda,
+    bs = new_bs,
+    altfmt_A = new_altfmt_A,
+    altfmt_B = new_altfmt_B,
+    altfmt = req_altfmt,
     vma = ma,
     vta = ta,
     vsew = sew,
@@ -154,7 +172,8 @@ mapping clause encdec = VSETVLI(vtr, ma, ta, sew, lmul, rs1, rd)
   when currentlyEnabled(Ext_Zve32x)
 
 function clause execute VSETVLI(vtr, ma, ta, sew, lmul, rs1, rd) = {
-  if vtr != zeros()
+  let altfmt_allowed = currentlyEnabled(Ext_Zvfbfa) | ime_fp_extension_enabled() | ime_int_mx_extension_enabled();
+  if vtr[2 .. 1] != 0b00 | (vtr[0] == 0b1 & not(altfmt_allowed))
   then return handle_illegal_vtype(rd);
 
   let avl =
@@ -164,7 +183,7 @@ function clause execute VSETVLI(vtr, ma, ta, sew, lmul, rs1, rd) = {
 
   let requires_fixed_vlmax = rd == zreg & rs1 == zreg;
 
-  execute_vsetvl_type(ma, ta, sew, lmul, avl, requires_fixed_vlmax, rd)
+  execute_vsetvl_type(ma, ta, sew, lmul, 0b000, vtype[bs], vtype[altfmt_A], vtype[altfmt_B], [vtr[0]], avl, requires_fixed_vlmax, rd)
 }
 
 
@@ -181,7 +200,12 @@ mapping clause encdec = VSETVL(rs2, rs1, rd)
 function clause execute VSETVL(rs2, rs1, rd) = {
   let vt = Mk_Vtype(X(rs2));
 
-  if vt[vill] == 0b1 | vt[reserved] != zeros()
+  // Without Zvvm the lambda, bs, altfmt_A and altfmt_B bits are reserved.
+  let ime_fields_set = vt[lambda] != zeros() | vt[bs] != 0b0 | vt[altfmt_A] != 0b0 | vt[altfmt_B] != 0b0;
+  // Without Zvfbfa or an IME FP extension the altfmt bit is reserved.
+  let altfmt_reserved = vt[altfmt] != 0b0 & not(currentlyEnabled(Ext_Zvfbfa) | ime_fp_extension_enabled() | ime_int_mx_extension_enabled());
+
+  if vt[vill] == 0b1 | vt[reserved] != zeros() | altfmt_reserved | (ime_fields_set & not(ime_vtype_enabled()))
   then return handle_illegal_vtype(rd);
 
   let avl =
@@ -191,7 +215,7 @@ function clause execute VSETVL(rs2, rs1, rd) = {
 
   let requires_fixed_vlmax = rd == zreg & rs1 == zreg;
 
-  execute_vsetvl_type(vt[vma], vt[vta], vt[vsew], vt[vlmul], avl, requires_fixed_vlmax, rd)
+  execute_vsetvl_type(vt[vma], vt[vta], vt[vsew], vt[vlmul], vt[lambda], vt[bs], vt[altfmt_A], vt[altfmt_B], vt[altfmt], avl, requires_fixed_vlmax, rd)
 }
 
 mapping clause assembly = VSETVL(rs2, rs1, rd)
@@ -205,11 +229,12 @@ mapping clause encdec = VSETIVLI(0b0 @ vtr, ma, ta, sew, lmul, uimm, rd)
   when currentlyEnabled(Ext_Zve32x)
 
 function clause execute VSETIVLI(vtr, ma, ta, sew, lmul, uimm, rd) = {
-  if vtr != zeros()
+  let altfmt_allowed = currentlyEnabled(Ext_Zvfbfa) | ime_fp_extension_enabled() | ime_int_mx_extension_enabled();
+  if vtr[2 .. 1] != 0b00 | (vtr[0] == 0b1 & not(altfmt_allowed))
   then return handle_illegal_vtype(rd);
 
   let avl : xlenbits = zero_extend(uimm);
-  execute_vsetvl_type(ma, ta, sew, lmul, avl, false, rd)
+  execute_vsetvl_type(ma, ta, sew, lmul, 0b000, vtype[bs], vtype[altfmt_A], vtype[altfmt_B], [vtr[0]], avl, false, rd)
 }
 
 mapping clause assembly = VSETIVLI(vtr, ma, ta, sew, lmul, uimm, rd)

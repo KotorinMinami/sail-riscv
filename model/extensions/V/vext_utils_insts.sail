@@ -239,17 +239,29 @@ function valid_wide_mvxtype(mvxtype : mvxfunct6) -> bool =
     _           => true,
   }
 
+function vext_altfmt_bf16() -> bool =
+  currentlyEnabled(Ext_Zvfbfa) & vtype[altfmt] == 0b1
+
+function vext_fp_sew16_enabled() -> bool =
+  currentlyEnabled(Ext_Zvfh) | vext_altfmt_bf16()
+
+function vext_fp16_is_bf16() -> bool =
+  vext_altfmt_bf16()
+
 // Check vector floating-point conversions.
 function valid_widening_fp_conversion(cvt : vfwunary0) -> bool =
   match cvt {
     FWV_CVT_F_F  => (currentlyEnabled(Ext_Zvfhmin) & get_sew() == 16)
+                  | (vext_altfmt_bf16()            & get_sew() == 16)
                   | (currentlyEnabled(Ext_Zve64d)  & get_sew() == 32),
     FWV_CVT_F_XU => (currentlyEnabled(Ext_Zvfh)    & get_sew() == 8)
                   | (currentlyEnabled(Ext_Zve32f)  & get_sew() == 16)
-                  | (currentlyEnabled(Ext_Zve64d)  & get_sew() == 32),
+                  | (currentlyEnabled(Ext_Zve64d)  & get_sew() == 32)
+                  | (vext_altfmt_bf16()            & get_sew() == 8),
     FWV_CVT_F_X  => (currentlyEnabled(Ext_Zvfh)    & get_sew() == 8)
                   | (currentlyEnabled(Ext_Zve32f)  & get_sew() == 16)
-                  | (currentlyEnabled(Ext_Zve64d)  & get_sew() == 32),
+                  | (currentlyEnabled(Ext_Zve64d)  & get_sew() == 32)
+                  | (vext_altfmt_bf16()            & get_sew() == 8),
     _            => (currentlyEnabled(Ext_Zvfh)    & get_sew() == 16)
                   | (currentlyEnabled(Ext_Zve64f)  & get_sew() == 32)
   }
@@ -257,8 +269,10 @@ function valid_widening_fp_conversion(cvt : vfwunary0) -> bool =
 function valid_narrowing_fp_conversion(cvt : vfnunary0) -> bool =
   match cvt {
     FNV_CVT_F_F     => (currentlyEnabled(Ext_Zvfhmin) & get_sew() == 16)
+                     | (vext_altfmt_bf16()            & get_sew() == 16)
                      | (currentlyEnabled(Ext_Zve64d)  & get_sew() == 32),
     FNV_CVT_ROD_F_F => (currentlyEnabled(Ext_Zvfh)    & get_sew() == 16)
+                     | (vext_altfmt_bf16()            & get_sew() == 16)
                      | (currentlyEnabled(Ext_Zve64d)  & get_sew() == 32),
     FNV_CVT_F_XU    => (currentlyEnabled(Ext_Zvfh)    & get_sew() == 16)
                      | (currentlyEnabled(Ext_Zve64f)  & get_sew() == 32),
@@ -267,7 +281,7 @@ function valid_narrowing_fp_conversion(cvt : vfnunary0) -> bool =
     _               => (currentlyEnabled(Ext_Zvfh)    & get_sew() == 8)
                      | (currentlyEnabled(Ext_Zve32f)  & get_sew() == 16)
                      | (currentlyEnabled(Ext_Zve64d)  & get_sew() == 32)
-
+                     | (vext_altfmt_bf16()            & get_sew() == 8)
   }
 
 // ******************************************************************************

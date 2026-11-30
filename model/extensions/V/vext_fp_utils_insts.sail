@@ -43,7 +43,7 @@ function illegal_fp_variable_width(vd : vregidx, vm : bits(1), SEW : sew_bitsize
 
 // e. Normal check for floating-point reduction instructions
 function illegal_fp_reduction(SEW : sew_bitsize, rm_3b : bits(3)) -> bool = {
-  not(valid_vtype()) | not(valid_fp_op(SEW, rm_3b))
+  not(valid_vtype()) | not(valid_fp_op(SEW, rm_3b)) | (vtype[altfmt] == 0b1)
 }
 
 // f. Variable width check for floating-point widening reduction instructions
@@ -55,7 +55,7 @@ function illegal_fp_widening_reduction(SEW : sew_bitsize, rm_3b : bits(3), EEW :
 val f_is_neg_inf : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_neg_inf(xf) = {
   match 'm {
-    16 => f_is_neg_inf_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_neg_inf_S(xf @ zeros(16)) else f_is_neg_inf_H(xf),
     32 => f_is_neg_inf_S(xf),
     64 => f_is_neg_inf_D(xf)
   }
@@ -64,7 +64,7 @@ function f_is_neg_inf(xf) = {
 val f_is_neg_norm : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_neg_norm(xf) = {
   match 'm {
-    16 => f_is_neg_norm_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_neg_norm_S(xf @ zeros(16)) else f_is_neg_norm_H(xf),
     32 => f_is_neg_norm_S(xf),
     64 => f_is_neg_norm_D(xf)
   }
@@ -73,7 +73,7 @@ function f_is_neg_norm(xf) = {
 val f_is_neg_subnorm : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_neg_subnorm(xf) = {
   match 'm {
-    16 => f_is_neg_subnorm_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_neg_subnorm_S(xf @ zeros(16)) else f_is_neg_subnorm_H(xf),
     32 => f_is_neg_subnorm_S(xf),
     64 => f_is_neg_subnorm_D(xf)
   }
@@ -82,7 +82,7 @@ function f_is_neg_subnorm(xf) = {
 val f_is_neg_zero : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_neg_zero(xf) = {
   match 'm {
-    16 => f_is_neg_zero_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_neg_zero_S(xf @ zeros(16)) else f_is_neg_zero_H(xf),
     32 => f_is_neg_zero_S(xf),
     64 => f_is_neg_zero_D(xf)
   }
@@ -91,7 +91,7 @@ function f_is_neg_zero(xf) = {
 val f_is_pos_zero : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_pos_zero(xf) = {
   match 'm {
-    16 => f_is_pos_zero_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_pos_zero_S(xf @ zeros(16)) else f_is_pos_zero_H(xf),
     32 => f_is_pos_zero_S(xf),
     64 => f_is_pos_zero_D(xf)
   }
@@ -100,7 +100,7 @@ function f_is_pos_zero(xf) = {
 val f_is_pos_subnorm : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_pos_subnorm(xf) = {
   match 'm {
-    16 => f_is_pos_subnorm_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_pos_subnorm_S(xf @ zeros(16)) else f_is_pos_subnorm_H(xf),
     32 => f_is_pos_subnorm_S(xf),
     64 => f_is_pos_subnorm_D(xf)
   }
@@ -109,7 +109,7 @@ function f_is_pos_subnorm(xf) = {
 val f_is_pos_norm : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_pos_norm(xf) = {
   match 'm {
-    16 => f_is_pos_norm_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_pos_norm_S(xf @ zeros(16)) else f_is_pos_norm_H(xf),
     32 => f_is_pos_norm_S(xf),
     64 => f_is_pos_norm_D(xf)
   }
@@ -118,7 +118,7 @@ function f_is_pos_norm(xf) = {
 val f_is_pos_inf : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_pos_inf(xf) = {
   match 'm {
-    16 => f_is_pos_inf_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_pos_inf_S(xf @ zeros(16)) else f_is_pos_inf_H(xf),
     32 => f_is_pos_inf_S(xf),
     64 => f_is_pos_inf_D(xf)
   }
@@ -127,7 +127,7 @@ function f_is_pos_inf(xf) = {
 val f_is_SNaN : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_SNaN(xf) = {
   match 'm {
-    16 => f_is_SNaN_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_SNaN_S(xf @ zeros(16)) else f_is_SNaN_H(xf),
     32 => f_is_SNaN_S(xf),
     64 => f_is_SNaN_D(xf)
   }
@@ -136,7 +136,7 @@ function f_is_SNaN(xf) = {
 val f_is_QNaN : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_QNaN(xf) = {
   match 'm {
-    16 => f_is_QNaN_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_QNaN_S(xf @ zeros(16)) else f_is_QNaN_H(xf),
     32 => f_is_QNaN_S(xf),
     64 => f_is_QNaN_D(xf)
   }
@@ -145,7 +145,7 @@ function f_is_QNaN(xf) = {
 val f_is_NaN : forall 'm, 'm in {16, 32, 64}. bits('m) -> bool
 function f_is_NaN(xf) = {
   match 'm {
-    16 => f_is_NaN_H(xf),
+    16 => if vext_fp16_is_bf16() then f_is_NaN_S(xf @ zeros(16)) else f_is_NaN_H(xf),
     32 => f_is_NaN_S(xf),
     64 => f_is_NaN_D(xf)
   }
@@ -156,7 +156,7 @@ val get_scalar_fp : forall 'n, 'n in {16, 32, 64}. (fregidx, int('n)) -> bits('n
 function get_scalar_fp(rs1, SEW) = {
   assert(flen >= SEW, "invalid vector floating-point type width: FLEN < SEW");
   match SEW {
-    16 => F_H(rs1),
+    16 => if vext_fp16_is_bf16() then rF_BF16(rs1) else F_H(rs1),
     32 => F_S(rs1),
     64 => F_D(rs1)
   }
@@ -175,11 +175,29 @@ function negate_fp(xf) = {
   }
 }
 
+val vext_canonical_NaN : forall 'n, 'n in {16, 32, 64}. int('n) -> bits('n)
+function vext_canonical_NaN(n) = {
+  match n {
+    16 => if vext_fp16_is_bf16() then canonical_NaN_BF16 else canonical_NaN_H(),
+    32 => canonical_NaN_S(),
+    64 => canonical_NaN_D()
+  }
+}
+
+val vext_float_classify : forall 'm, 'm in {16, 32, 64}. bits('m) -> float_class
+function vext_float_classify(v) = {
+  match 'm {
+    16 => if vext_fp16_is_bf16() then float_classify(v @ zeros(16)) else float_classify(v),
+    32 => float_classify(v),
+    64 => float_classify(v)
+  }
+}
+
 // Floating point functions using softfloat interface
 val fp_add: forall 'm, 'm in {16, 32, 64}. (bits(3), bits('m), bits('m)) -> bits('m)
 function fp_add(rm_3b, op1, op2) = {
   let (fflags, result_val) : (bits_fflags, bits('m)) = match 'm {
-    16  => riscv_f16Add(rm_3b, op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_bf16Add(rm_3b, op1, op2) else riscv_f16Add(rm_3b, op1, op2),
     32  => riscv_f32Add(rm_3b, op1, op2),
     64  => riscv_f64Add(rm_3b, op1, op2)
   };
@@ -190,7 +208,7 @@ function fp_add(rm_3b, op1, op2) = {
 val fp_sub: forall 'm, 'm in {16, 32, 64}. (bits(3), bits('m), bits('m)) -> bits('m)
 function fp_sub(rm_3b, op1, op2) = {
   let (fflags, result_val) : (bits_fflags, bits('m)) = match 'm {
-    16  => riscv_f16Sub(rm_3b, op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_bf16Sub(rm_3b, op1, op2) else riscv_f16Sub(rm_3b, op1, op2),
     32  => riscv_f32Sub(rm_3b, op1, op2),
     64  => riscv_f64Sub(rm_3b, op1, op2)
   };
@@ -201,12 +219,12 @@ function fp_sub(rm_3b, op1, op2) = {
 val fp_min : forall 'm, 'm in {16, 32, 64}. (bits('m), bits('m)) -> bits('m)
 function fp_min(op1, op2) = {
   let (fflags, op1_lt_op2) : (bits_fflags, bool) = match 'm {
-    16  => riscv_f16Lt_quiet(op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_f32Lt_quiet(op1 @ zeros(16), op2 @ zeros(16)) else riscv_f16Lt_quiet(op1, op2),
     32  => riscv_f32Lt_quiet(op1, op2),
     64  => riscv_f64Lt_quiet(op1, op2)
   };
 
-  let result_val = if (f_is_NaN(op1) & f_is_NaN(op2)) then canonical_NaN('m)
+  let result_val = if (f_is_NaN(op1) & f_is_NaN(op2)) then vext_canonical_NaN('m)
                 else if f_is_NaN(op1) then op2
                 else if f_is_NaN(op2) then op1
                 else if (f_is_neg_zero(op1) & f_is_pos_zero(op2)) then op1
@@ -220,12 +238,12 @@ function fp_min(op1, op2) = {
 val fp_max : forall 'm, 'm in {16, 32, 64}. (bits('m), bits('m)) -> bits('m)
 function fp_max(op1, op2) = {
   let (fflags, op1_lt_op2) : (bits_fflags, bool) = match 'm {
-    16  => riscv_f16Lt_quiet(op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_f32Lt_quiet(op1 @ zeros(16), op2 @ zeros(16)) else riscv_f16Lt_quiet(op1, op2),
     32  => riscv_f32Lt_quiet(op1, op2),
     64  => riscv_f64Lt_quiet(op1, op2)
   };
 
-  let result_val = if (f_is_NaN(op1) & f_is_NaN(op2)) then canonical_NaN('m)
+  let result_val = if (f_is_NaN(op1) & f_is_NaN(op2)) then vext_canonical_NaN('m)
                 else if f_is_NaN(op1) then op2
                 else if f_is_NaN(op2) then op1
                 else if (f_is_neg_zero(op1) & f_is_pos_zero(op2)) then op2
@@ -239,7 +257,7 @@ function fp_max(op1, op2) = {
 val fp_eq : forall 'm, 'm in {16, 32, 64}. (bits('m), bits('m)) -> bool
 function fp_eq(op1, op2) = {
   let (fflags, result_val) : (bits_fflags, bool) = match 'm {
-    16  => riscv_f16Eq(op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_f32Eq(op1 @ zeros(16), op2 @ zeros(16)) else riscv_f16Eq(op1, op2),
     32  => riscv_f32Eq(op1, op2),
     64  => riscv_f64Eq(op1, op2)
   };
@@ -250,7 +268,7 @@ function fp_eq(op1, op2) = {
 val fp_gt : forall 'm, 'm in {16, 32, 64}. (bits('m), bits('m)) -> bool
 function fp_gt(op1, op2) = {
   let (fflags, temp_val) : (bits_fflags, bool) = match 'm {
-    16  => riscv_f16Le(op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_f32Le(op1 @ zeros(16), op2 @ zeros(16)) else riscv_f16Le(op1, op2),
     32  => riscv_f32Le(op1, op2),
     64  => riscv_f64Le(op1, op2)
   };
@@ -262,7 +280,7 @@ function fp_gt(op1, op2) = {
 val fp_ge : forall 'm, 'm in {16, 32, 64}. (bits('m), bits('m)) -> bool
 function fp_ge(op1, op2) = {
   let (fflags, temp_val) : (bits_fflags, bool) = match 'm {
-    16  => riscv_f16Lt(op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_f32Lt(op1 @ zeros(16), op2 @ zeros(16)) else riscv_f16Lt(op1, op2),
     32  => riscv_f32Lt(op1, op2),
     64  => riscv_f64Lt(op1, op2)
   };
@@ -274,7 +292,7 @@ function fp_ge(op1, op2) = {
 val fp_lt : forall 'm, 'm in {16, 32, 64}. (bits('m), bits('m)) -> bool
 function fp_lt(op1, op2) = {
   let (fflags, result_val) : (bits_fflags, bool) = match 'm {
-    16  => riscv_f16Lt(op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_f32Lt(op1 @ zeros(16), op2 @ zeros(16)) else riscv_f16Lt(op1, op2),
     32  => riscv_f32Lt(op1, op2),
     64  => riscv_f64Lt(op1, op2)
   };
@@ -285,7 +303,7 @@ function fp_lt(op1, op2) = {
 val fp_le : forall 'm, 'm in {16, 32, 64}. (bits('m), bits('m)) -> bool
 function fp_le(op1, op2) = {
   let (fflags, result_val) : (bits_fflags, bool) = match 'm {
-    16  => riscv_f16Le(op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_f32Le(op1 @ zeros(16), op2 @ zeros(16)) else riscv_f16Le(op1, op2),
     32  => riscv_f32Le(op1, op2),
     64  => riscv_f64Le(op1, op2)
   };
@@ -296,7 +314,7 @@ function fp_le(op1, op2) = {
 val fp_mul : forall 'm, 'm in {16, 32, 64}. (bits(3), bits('m), bits('m)) -> bits('m)
 function fp_mul(rm_3b, op1, op2) = {
   let (fflags, result_val) : (bits_fflags, bits('m)) = match 'm {
-    16  => riscv_f16Mul(rm_3b, op1, op2),
+    16  => if vext_fp16_is_bf16() then riscv_bf16Mul(rm_3b, op1, op2) else riscv_f16Mul(rm_3b, op1, op2),
     32  => riscv_f32Mul(rm_3b, op1, op2),
     64  => riscv_f64Mul(rm_3b, op1, op2)
   };
@@ -318,7 +336,7 @@ function fp_div(rm_3b, op1, op2) = {
 val fp_muladd : forall 'm, 'm in {16, 32, 64}. (bits(3), bits('m), bits('m), bits('m)) -> bits('m)
 function fp_muladd(rm_3b, op1, op2, opadd) = {
   let (fflags, result_val) : (bits_fflags, bits('m)) = match 'm {
-    16  => riscv_f16MulAdd(rm_3b, op1, op2, opadd),
+    16  => if vext_fp16_is_bf16() then riscv_bf16MulAdd(rm_3b, op1, op2, opadd) else riscv_f16MulAdd(rm_3b, op1, op2, opadd),
     32  => riscv_f32MulAdd(rm_3b, op1, op2, opadd),
     64  => riscv_f64MulAdd(rm_3b, op1, op2, opadd)
   };
@@ -330,7 +348,7 @@ val fp_nmuladd : forall 'm, 'm in {16, 32, 64}. (bits(3), bits('m), bits('m), bi
 function fp_nmuladd(rm_3b, op1, op2, opadd) = {
   let op1 = negate_fp(op1);
   let (fflags, result_val) : (bits_fflags, bits('m)) = match 'm {
-    16  => riscv_f16MulAdd(rm_3b, op1, op2, opadd),
+    16  => if vext_fp16_is_bf16() then riscv_bf16MulAdd(rm_3b, op1, op2, opadd) else riscv_f16MulAdd(rm_3b, op1, op2, opadd),
     32  => riscv_f32MulAdd(rm_3b, op1, op2, opadd),
     64  => riscv_f64MulAdd(rm_3b, op1, op2, opadd)
   };
@@ -342,7 +360,7 @@ val fp_mulsub : forall 'm, 'm in {16, 32, 64}. (bits(3), bits('m), bits('m), bit
 function fp_mulsub(rm_3b, op1, op2, opsub) = {
   let opsub = negate_fp(opsub);
   let (fflags, result_val) : (bits_fflags, bits('m)) = match 'm {
-    16  => riscv_f16MulAdd(rm_3b, op1, op2, opsub),
+    16  => if vext_fp16_is_bf16() then riscv_bf16MulAdd(rm_3b, op1, op2, opsub) else riscv_f16MulAdd(rm_3b, op1, op2, opsub),
     32  => riscv_f32MulAdd(rm_3b, op1, op2, opsub),
     64  => riscv_f64MulAdd(rm_3b, op1, op2, opsub)
   };
@@ -355,7 +373,7 @@ function fp_nmulsub(rm_3b, op1, op2, opsub) = {
   let opsub = negate_fp(opsub);
   let op1 = negate_fp(op1);
   let (fflags, result_val) : (bits_fflags, bits('m)) = match 'm {
-    16  => riscv_f16MulAdd(rm_3b, op1, op2, opsub),
+    16  => if vext_fp16_is_bf16() then riscv_bf16MulAdd(rm_3b, op1, op2, opsub) else riscv_f16MulAdd(rm_3b, op1, op2, opsub),
     32  => riscv_f32MulAdd(rm_3b, op1, op2, opsub),
     64  => riscv_f64MulAdd(rm_3b, op1, op2, opsub)
   };
@@ -367,7 +385,7 @@ val fp_widen : forall 'm, 'm in {16, 32}. bits('m) -> bits('m * 2)
 function fp_widen(nval) = {
   let rm_3b = fcsr[FRM];
   let (fflags, wval) : (bits_fflags, bits('m * 2)) = match 'm {
-    16 => riscv_f16ToF32(rm_3b, nval),
+    16 => if vext_fp16_is_bf16() then bf16_to_f32(nval) else riscv_f16ToF32(rm_3b, nval),
     32 => riscv_f32ToF64(rm_3b, nval)
   };
   accrue_fflags(fflags);
@@ -412,6 +430,29 @@ function riscv_f32ToUi16(rm : bits_rm, v : bits_S) -> (bits_fflags, bits(16)) = 
   let (flag, sig32) = riscv_f32ToUi32(rm, v);
   if unsigned(sig32) > unsigned(ones(16)) then (nvFlag(), ones(16))
   else (flag, sig32[15 .. 0]);
+}
+
+function riscv_bf16ToI8(rm : bits_rm, v : bits_BF16) -> (bits_fflags, bits(8)) = {
+  let (flag, sig32) = riscv_f32ToI32(rm, v @ zeros(16));
+  if signed(sig32) > signed(0b0 @ ones(7)) then (nvFlag(), 0b0 @ ones(7))
+  else if signed(sig32) < signed(0b1 @ zeros(7)) then (nvFlag(), 0b1 @ zeros(7))
+  else (flag, sig32[7 .. 0]);
+}
+
+function riscv_bf16ToUi8(rm : bits_rm, v : bits_BF16) -> (bits_fflags, bits(8)) = {
+  let (flag, sig32) = riscv_f32ToUi32(rm, v @ zeros(16));
+  if unsigned(sig32) > unsigned(ones(8)) then (nvFlag(), ones(8))
+  else (flag, sig32[7 .. 0]);
+}
+
+function riscv_i8ToBF16(rm : bits_rm, v : bits(8)) -> (bits_fflags, bits_BF16) = {
+  let (_, f32_val) = riscv_i32ToF32(rm, sign_extend(v));
+  riscv_f32ToBF16(rm, f32_val)
+}
+
+function riscv_ui8ToBF16(rm : bits_rm, v : bits(8)) -> (bits_fflags, bits_BF16) = {
+  let (_, f32_val) = riscv_ui32ToF32(rm, zero_extend(v));
+  riscv_f32ToBF16(rm, f32_val)
 }
 
 val rsqrt7 : forall 'm, 'm in {16, 32, 64}. (bits('m), bool) -> bits_D
@@ -610,3 +651,183 @@ function riscv_f64Recip7(rm : bits_rm, v : bits_D) ->  (bits_fflags, bits_D) = {
     _                              => if round_abnormal_false then (nxFlag() | ofFlag(), res_false[63 .. 0]) else (zeros(5), res_false[63 .. 0])
   }
 }
+
+function rsqrt7_bf16 (v : bits(16), sub : bool) -> bits(16) = {
+  let sig = zero_extend(64, v[6 .. 0]);
+  let exp = zero_extend(64, v[14 .. 7]);
+  let sign = [v[15]];
+  let e = 8;
+  let s = 7;
+  let table : vector(128, int) = [
+      52, 51, 50, 48, 47, 46, 44, 43,
+      42, 41, 40, 39, 38, 36, 35, 34,
+      33, 32, 31, 30, 30, 29, 28, 27,
+      26, 25, 24, 23, 23, 22, 21, 20,
+      19, 19, 18, 17, 16, 16, 15, 14,
+      14, 13, 12, 12, 11, 10, 10, 9,
+      9, 8, 7, 7, 6, 6, 5, 4,
+      4, 3, 3, 2, 2, 1, 1, 0,
+      127, 125, 123, 121, 119, 118, 116, 114,
+      113, 111, 109, 108, 106, 105, 103, 102,
+      100, 99, 97, 96, 95, 93, 92, 91,
+      90, 88, 87, 86, 85, 84, 83, 82,
+      80, 79, 78, 77, 76, 75, 74, 73,
+      72, 71, 70, 70, 69, 68, 67, 66,
+      65, 64, 63, 63, 62, 61, 60, 59,
+      59, 58, 57, 56, 56, 55, 54, 53];
+
+  let (normalized_exp, normalized_sig) =
+      if sub then {
+        let nr_leadingzeros = count_leading_zeros(sig[6 .. 0]);
+        assert(nr_leadingzeros >= 0);
+        (to_bits_unsafe(64, (0 - nr_leadingzeros)), zero_extend(64, sig[6 .. 0] << (1 + nr_leadingzeros)))
+      } else {
+        (exp, sig)
+      };
+
+  let idx : nat = unsigned([normalized_exp[0]] @ normalized_sig[6 .. 1]);
+  assert(idx >= 0 & idx < 128);
+  let out_sig = to_bits_unsafe(7, table[(127 - idx)]);
+  let out_exp = to_bits_unsafe(8, quot_round_zero(3 * (2 ^ (8 - 1) - 1) - 1 - signed(normalized_exp), 2));
+  sign @ out_exp @ out_sig
+}
+
+function riscv_bf16Rsqrte7(_rm : bits_rm, v : bits_BF16) -> (bits_fflags, bits_BF16) = {
+  match float_classify(v @ zeros(16)) {
+    float_class_negative_inf       => (nvFlag(), canonical_NaN_BF16),
+    float_class_negative_normal    => (nvFlag(), canonical_NaN_BF16),
+    float_class_negative_subnormal => (nvFlag(), canonical_NaN_BF16),
+    float_class_snan               => (nvFlag(), canonical_NaN_BF16),
+    float_class_qnan               => (zeros(5), canonical_NaN_BF16),
+    float_class_negative_zero      => (dzFlag(), 0xff80),
+    float_class_positive_zero      => (dzFlag(), 0x7f80),
+    float_class_positive_inf       => (zeros(5), 0x0000),
+    float_class_positive_subnormal => (zeros(5), rsqrt7_bf16(v, true)),
+    float_class_positive_normal    => (zeros(5), rsqrt7_bf16(v, false))
+  }
+}
+
+function recip7_bf16 (v : bits(16), rm_3b : bits(3), sub : bool) -> (bool, bits(16)) = {
+  let sig = zero_extend(64, v[6 .. 0]);
+  let exp = zero_extend(64, v[14 .. 7]);
+  let sign = [v[15]];
+  let e = 8;
+  let s = 7;
+  let table : vector(128, int) = [
+      127, 125, 123, 121, 119, 117, 116, 114,
+      112, 110, 109, 107, 105, 104, 102, 100,
+      99, 97, 96, 94, 93, 91, 90, 88,
+      87, 85, 84, 83, 81, 80, 79, 77,
+      76, 75, 74, 72, 71, 70, 69, 68,
+      66, 65, 64, 63, 62, 61, 60, 59,
+      58, 57, 56, 55, 54, 53, 52, 51,
+      50, 49, 48, 47, 46, 45, 44, 43,
+      42, 41, 40, 40, 39, 38, 37, 36,
+      35, 35, 34, 33, 32, 31, 31, 30,
+      29, 28, 28, 27, 26, 25, 25, 24,
+      23, 23, 22, 21, 21, 20, 19, 19,
+      18, 17, 17, 16, 15, 15, 14, 14,
+      13, 12, 12, 11, 11, 10, 9, 9,
+      8, 8, 7, 7, 6, 5, 5, 4,
+      4, 3, 3, 2, 2, 1, 1, 0];
+
+  let nr_leadingzeros = count_leading_zeros(sig[6 .. 0]);
+  assert(nr_leadingzeros >= 0);
+  let (normalized_exp, normalized_sig) =
+      if sub then {
+        (to_bits_unsafe(64, (0 - nr_leadingzeros)), zero_extend(64, sig[6 .. 0] << (1 + nr_leadingzeros)))
+      } else {
+        (exp, sig)
+      };
+
+  let idx : nat = unsigned(normalized_sig[6 .. 0]);
+  assert(idx >= 0 & idx < 128);
+  let mid_exp = to_bits_unsafe(e, 2 * (2 ^ (e - 1) - 1) - 1 - signed(normalized_exp));
+  let mid_sig = to_bits_unsafe(s, table[(127 - idx)]);
+
+  let (out_exp, out_sig)=
+      if mid_exp == zeros(e) then {
+        (mid_exp, mid_sig >> 1 | 0b1 @ zeros(s - 1))
+      } else if mid_exp == ones(e) then {
+        (zeros(e), mid_sig >> 2 | 0b01 @ zeros(s - 2))
+      } else (mid_exp, mid_sig);
+
+  if sub & nr_leadingzeros > 1 then {
+      if (rm_3b == 0b001 | rm_3b == 0b010 & sign == 0b0 | rm_3b == 0b011 & sign == 0b1) then {
+        (true, sign @ ones(e - 1) @ 0b0 @ ones(s))
+      }
+      else (true, sign @ ones(e) @ zeros(s))
+    } else (false, sign @ out_exp @ out_sig)
+}
+
+function riscv_bf16Recip7(rm : bits_rm, v : bits_BF16) -> (bits_fflags, bits_BF16) = {
+  let (round_abnormal_true, res_true) = recip7_bf16(v, rm, true);
+  let (round_abnormal_false, res_false) = recip7_bf16(v, rm, false);
+  match float_classify(v @ zeros(16)) {
+    float_class_negative_inf       => (zeros(5), 0x8000),
+    float_class_positive_inf       => (zeros(5), 0x0000),
+    float_class_negative_zero      => (dzFlag(), 0xff80),
+    float_class_positive_zero      => (dzFlag(), 0x7f80),
+    float_class_snan               => (nvFlag(), canonical_NaN_BF16),
+    float_class_qnan               => (zeros(5), canonical_NaN_BF16),
+    float_class_negative_subnormal => if round_abnormal_true then (nxFlag() | ofFlag(), res_true) else (zeros(5), res_true),
+    float_class_positive_subnormal => if round_abnormal_true then (nxFlag() | ofFlag(), res_true) else (zeros(5), res_true),
+    _                              => if round_abnormal_false then (nxFlag() | ofFlag(), res_false) else (zeros(5), res_false)
+  }
+}
+
+// Zvfbfa allowlists
+function zvfbfa_fvv_legal(funct6 : fvvfunct6) -> bool =
+  match funct6 {
+    FVV_VDIV => false,
+    _        => true
+  }
+
+function zvfbfa_fvvma_legal(funct6 : fvvmafunct6) -> bool = true
+
+function zvfbfa_fwvv_legal(funct6 : fwvvfunct6) -> bool = true
+
+function zvfbfa_fwvvma_legal(funct6 : fwvvmafunct6) -> bool = true
+
+function zvfbfa_fwv_legal(funct6 : fwvfunct6) -> bool = true
+
+function zvfbfa_vfunary0_legal(cvt : vfunary0) -> bool = false
+
+function zvfbfa_vfwunary0_legal(cvt : vfwunary0, SEW : int) -> bool =
+  match SEW {
+    8  => cvt == FWV_CVT_F_XU | cvt == FWV_CVT_F_X,
+    16 => cvt == FWV_CVT_F_F,
+    _  => false
+  }
+
+function zvfbfa_vfnunary0_legal(cvt : vfnunary0, SEW : int) -> bool =
+  match SEW {
+    8  => cvt == FNV_CVT_XU_F | cvt == FNV_CVT_X_F | cvt == FNV_CVT_RTZ_XU_F | cvt == FNV_CVT_RTZ_X_F,
+    16 => cvt == FNV_CVT_F_F | cvt == FNV_CVT_ROD_F_F,
+    _  => false
+  }
+
+function zvfbfa_vfunary1_legal(funct6 : vfunary1) -> bool =
+  match funct6 {
+    FVV_VSQRT => false,
+    _         => true
+  }
+
+function zvfbfa_fvf_legal(funct6 : fvffunct6) -> bool =
+  match funct6 {
+    VF_VDIV  => false,
+    VF_VRDIV => false,
+    _        => true
+  }
+
+function zvfbfa_fvfma_legal(funct6 : fvfmafunct6) -> bool = true
+
+function zvfbfa_fwvf_legal(funct6 : fwvffunct6) -> bool = true
+
+function zvfbfa_fwvfma_legal(funct6 : fwvfmafunct6) -> bool = true
+
+function zvfbfa_fwf_legal(funct6 : fwffunct6) -> bool = true
+
+function zvfbfa_fvvm_legal(funct6 : fvvmfunct6) -> bool = true
+
+function zvfbfa_fvfm_legal(funct6 : fvfmfunct6) -> bool = true

@@ -253,7 +253,12 @@ let VLENB : xlenbits = to_bits(vlen / 8)
 
 bitfield Vtype  : xlenbits = {
   vill      : xlen - 1,
-  reserved  : xlen - 2 .. 8,
+  lambda    : xlen - 2 .. xlen - 4,
+  bs        : xlen - 5,
+  altfmt_A  : xlen - 6,
+  altfmt_B  : xlen - 7,
+  reserved  : xlen - 8 .. 9,
+  altfmt    : 8,
   vma       : 7,
   vta       : 6,
   vsew      : 5 .. 3,

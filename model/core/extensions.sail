@@ -417,6 +417,319 @@ function clause hartSupports(Ext_Zve64x) = sizeof(elen_exp) >= 6 & vector_suppor
 enum clause extension = Ext_Zvabd
 mapping clause extensionName = Ext_Zvabd <-> "zvabd"
 function clause hartSupports(Ext_Zvabd) = sys_enable_experimental_extensions() & config extensions.Zvabd.supported
+// Integrated Matrix Extension (Zvvm): integer matrix multiply-accumulate individual extensions
+enum clause extension = Ext_Zvvi4i8mm
+mapping clause extensionName = Ext_Zvvi4i8mm <-> "zvvi4i8mm"
+function clause hartSupports(Ext_Zvvi4i8mm) = sys_enable_experimental_extensions() & config extensions.Zvvi4i8mm.supported
+
+enum clause extension = Ext_Zvvi4i16mm
+mapping clause extensionName = Ext_Zvvi4i16mm <-> "zvvi4i16mm"
+function clause hartSupports(Ext_Zvvi4i16mm) = sys_enable_experimental_extensions() & config extensions.Zvvi4i16mm.supported
+
+enum clause extension = Ext_Zvvi4i32mm
+mapping clause extensionName = Ext_Zvvi4i32mm <-> "zvvi4i32mm"
+function clause hartSupports(Ext_Zvvi4i32mm) = sys_enable_experimental_extensions() & config extensions.Zvvi4i32mm.supported
+
+enum clause extension = Ext_Zvvi8mm
+mapping clause extensionName = Ext_Zvvi8mm <-> "zvvi8mm"
+function clause hartSupports(Ext_Zvvi8mm) = sys_enable_experimental_extensions() & config extensions.Zvvi8mm.supported
+
+enum clause extension = Ext_Zvvi8i16mm
+mapping clause extensionName = Ext_Zvvi8i16mm <-> "zvvi8i16mm"
+function clause hartSupports(Ext_Zvvi8i16mm) = sys_enable_experimental_extensions() & config extensions.Zvvi8i16mm.supported
+
+enum clause extension = Ext_Zvvi8i32mm
+mapping clause extensionName = Ext_Zvvi8i32mm <-> "zvvi8i32mm"
+function clause hartSupports(Ext_Zvvi8i32mm) = sys_enable_experimental_extensions() & config extensions.Zvvi8i32mm.supported
+
+enum clause extension = Ext_Zvvi8i64mm
+mapping clause extensionName = Ext_Zvvi8i64mm <-> "zvvi8i64mm"
+function clause hartSupports(Ext_Zvvi8i64mm) = sys_enable_experimental_extensions() & config extensions.Zvvi8i64mm.supported
+
+enum clause extension = Ext_Zvvi16mm
+mapping clause extensionName = Ext_Zvvi16mm <-> "zvvi16mm"
+function clause hartSupports(Ext_Zvvi16mm) = sys_enable_experimental_extensions() & config extensions.Zvvi16mm.supported
+
+enum clause extension = Ext_Zvvi16i32mm
+mapping clause extensionName = Ext_Zvvi16i32mm <-> "zvvi16i32mm"
+function clause hartSupports(Ext_Zvvi16i32mm) = sys_enable_experimental_extensions() & config extensions.Zvvi16i32mm.supported
+
+enum clause extension = Ext_Zvvi16i64mm
+mapping clause extensionName = Ext_Zvvi16i64mm <-> "zvvi16i64mm"
+function clause hartSupports(Ext_Zvvi16i64mm) = sys_enable_experimental_extensions() & config extensions.Zvvi16i64mm.supported
+
+enum clause extension = Ext_Zvvi32mm
+mapping clause extensionName = Ext_Zvvi32mm <-> "zvvi32mm"
+function clause hartSupports(Ext_Zvvi32mm) = sys_enable_experimental_extensions() & config extensions.Zvvi32mm.supported
+
+enum clause extension = Ext_Zvvi32i64mm
+mapping clause extensionName = Ext_Zvvi32i64mm <-> "zvvi32i64mm"
+function clause hartSupports(Ext_Zvvi32i64mm) = sys_enable_experimental_extensions() & config extensions.Zvvi32i64mm.supported
+
+enum clause extension = Ext_Zvvi64mm
+mapping clause extensionName = Ext_Zvvi64mm <-> "zvvi64mm"
+function clause hartSupports(Ext_Zvvi64mm) = sys_enable_experimental_extensions() & config extensions.Zvvi64mm.supported
+
+// Integrated Matrix Extension: integer matrix multiply-accumulate family umbrella.
+// Implementing a family-level extension requires support for all instructions in that
+// family => Zvvmm <=> all 13 integer individual extensions.
+enum clause extension = Ext_Zvvmm
+mapping clause extensionName = Ext_Zvvmm <-> "zvvmm"
+function clause hartSupports(Ext_Zvvmm) =
+  hartSupports(Ext_Zvvi4i8mm)   &
+  hartSupports(Ext_Zvvi4i16mm)  &
+  hartSupports(Ext_Zvvi4i32mm)  &
+  hartSupports(Ext_Zvvi8mm)     &
+  hartSupports(Ext_Zvvi8i16mm)  &
+  hartSupports(Ext_Zvvi8i32mm)  &
+  hartSupports(Ext_Zvvi8i64mm)  &
+  hartSupports(Ext_Zvvi16mm)    &
+  hartSupports(Ext_Zvvi16i32mm) &
+  hartSupports(Ext_Zvvi16i64mm) &
+  hartSupports(Ext_Zvvi32mm)    &
+  hartSupports(Ext_Zvvi32i64mm) &
+  hartSupports(Ext_Zvvi64mm)
+function clause currentlyEnabled(Ext_Zvvmm) = hartSupports(Ext_Zvvmm) & currentlyEnabled(Ext_Zve64x)
+// Integrated Matrix Extension: floating-point matrix multiply-accumulate individual extensions
+enum clause extension = Ext_Zvvfp16mm
+mapping clause extensionName = Ext_Zvvfp16mm <-> "zvvfp16mm"
+function clause hartSupports(Ext_Zvvfp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvfp16mm.supported
+
+enum clause extension = Ext_Zvvfp16fp32mm
+mapping clause extensionName = Ext_Zvvfp16fp32mm <-> "zvvfp16fp32mm"
+function clause hartSupports(Ext_Zvvfp16fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvfp16fp32mm.supported
+
+enum clause extension = Ext_Zvvfp16fp64mm
+mapping clause extensionName = Ext_Zvvfp16fp64mm <-> "zvvfp16fp64mm"
+function clause hartSupports(Ext_Zvvfp16fp64mm) = sys_enable_experimental_extensions() & config extensions.Zvvfp16fp64mm.supported
+
+enum clause extension = Ext_Zvvbf16mm
+mapping clause extensionName = Ext_Zvvbf16mm <-> "zvvbf16mm"
+function clause hartSupports(Ext_Zvvbf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvbf16mm.supported
+
+enum clause extension = Ext_Zvvbf16fp32mm
+mapping clause extensionName = Ext_Zvvbf16fp32mm <-> "zvvbf16fp32mm"
+function clause hartSupports(Ext_Zvvbf16fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvbf16fp32mm.supported
+
+enum clause extension = Ext_Zvvbf16fp64mm
+mapping clause extensionName = Ext_Zvvbf16fp64mm <-> "zvvbf16fp64mm"
+function clause hartSupports(Ext_Zvvbf16fp64mm) = sys_enable_experimental_extensions() & config extensions.Zvvbf16fp64mm.supported
+
+enum clause extension = Ext_Zvvfp32mm
+mapping clause extensionName = Ext_Zvvfp32mm <-> "zvvfp32mm"
+function clause hartSupports(Ext_Zvvfp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvfp32mm.supported
+
+enum clause extension = Ext_Zvvfp32fp64mm
+mapping clause extensionName = Ext_Zvvfp32fp64mm <-> "zvvfp32fp64mm"
+function clause hartSupports(Ext_Zvvfp32fp64mm) = sys_enable_experimental_extensions() & config extensions.Zvvfp32fp64mm.supported
+
+enum clause extension = Ext_Zvvfp64mm
+mapping clause extensionName = Ext_Zvvfp64mm <-> "zvvfp64mm"
+function clause hartSupports(Ext_Zvvfp64mm) = sys_enable_experimental_extensions() & config extensions.Zvvfp64mm.supported
+
+enum clause extension = Ext_Zvvofp4ofp8mm
+mapping clause extensionName = Ext_Zvvofp4ofp8mm <-> "zvvofp4ofp8mm"
+function clause hartSupports(Ext_Zvvofp4ofp8mm) = sys_enable_experimental_extensions() & config extensions.Zvvofp4ofp8mm.supported
+
+enum clause extension = Ext_Zvvofp4fp16mm
+mapping clause extensionName = Ext_Zvvofp4fp16mm <-> "zvvofp4fp16mm"
+function clause hartSupports(Ext_Zvvofp4fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvofp4fp16mm.supported
+
+enum clause extension = Ext_Zvvofp4bf16mm
+mapping clause extensionName = Ext_Zvvofp4bf16mm <-> "zvvofp4bf16mm"
+function clause hartSupports(Ext_Zvvofp4bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvofp4bf16mm.supported
+
+enum clause extension = Ext_Zvvofp4fp32mm
+mapping clause extensionName = Ext_Zvvofp4fp32mm <-> "zvvofp4fp32mm"
+function clause hartSupports(Ext_Zvvofp4fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvofp4fp32mm.supported
+
+enum clause extension = Ext_Zvvofp8mm
+mapping clause extensionName = Ext_Zvvofp8mm <-> "zvvofp8mm"
+function clause hartSupports(Ext_Zvvofp8mm) = sys_enable_experimental_extensions() & config extensions.Zvvofp8mm.supported
+
+enum clause extension = Ext_Zvvofp8fp16mm
+mapping clause extensionName = Ext_Zvvofp8fp16mm <-> "zvvofp8fp16mm"
+function clause hartSupports(Ext_Zvvofp8fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvofp8fp16mm.supported
+
+enum clause extension = Ext_Zvvofp8bf16mm
+mapping clause extensionName = Ext_Zvvofp8bf16mm <-> "zvvofp8bf16mm"
+function clause hartSupports(Ext_Zvvofp8bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvofp8bf16mm.supported
+
+enum clause extension = Ext_Zvvofp8fp32mm
+mapping clause extensionName = Ext_Zvvofp8fp32mm <-> "zvvofp8fp32mm"
+function clause hartSupports(Ext_Zvvofp8fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvofp8fp32mm.supported
+
+enum clause extension = Ext_Zvvofp8fp64mm
+mapping clause extensionName = Ext_Zvvofp8fp64mm <-> "zvvofp8fp64mm"
+function clause hartSupports(Ext_Zvvofp8fp64mm) = sys_enable_experimental_extensions() & config extensions.Zvvofp8fp64mm.supported
+
+// Integrated Matrix Extension (Zvvm family): floating-point microscaling individual extensions (BS=32)
+enum clause extension = Ext_Zvvxofp4ofp8mm
+mapping clause extensionName = Ext_Zvvxofp4ofp8mm <-> "zvvxofp4ofp8mm"
+function clause hartSupports(Ext_Zvvxofp4ofp8mm) = sys_enable_experimental_extensions() & config extensions.Zvvxofp4ofp8mm.supported
+
+enum clause extension = Ext_Zvvxofp4fp16mm
+mapping clause extensionName = Ext_Zvvxofp4fp16mm <-> "zvvxofp4fp16mm"
+function clause hartSupports(Ext_Zvvxofp4fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxofp4fp16mm.supported
+
+enum clause extension = Ext_Zvvxofp4bf16mm
+mapping clause extensionName = Ext_Zvvxofp4bf16mm <-> "zvvxofp4bf16mm"
+function clause hartSupports(Ext_Zvvxofp4bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxofp4bf16mm.supported
+
+enum clause extension = Ext_Zvvxofp4fp32mm
+mapping clause extensionName = Ext_Zvvxofp4fp32mm <-> "zvvxofp4fp32mm"
+function clause hartSupports(Ext_Zvvxofp4fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvxofp4fp32mm.supported
+
+enum clause extension = Ext_Zvvxofp8fp16mm
+mapping clause extensionName = Ext_Zvvxofp8fp16mm <-> "zvvxofp8fp16mm"
+function clause hartSupports(Ext_Zvvxofp8fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxofp8fp16mm.supported
+
+enum clause extension = Ext_Zvvxofp8bf16mm
+mapping clause extensionName = Ext_Zvvxofp8bf16mm <-> "zvvxofp8bf16mm"
+function clause hartSupports(Ext_Zvvxofp8bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxofp8bf16mm.supported
+
+enum clause extension = Ext_Zvvxofp8fp32mm
+mapping clause extensionName = Ext_Zvvxofp8fp32mm <-> "zvvxofp8fp32mm"
+function clause hartSupports(Ext_Zvvxofp8fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvxofp8fp32mm.supported
+
+enum clause extension = Ext_Zvvxofp8fp64mm
+mapping clause extensionName = Ext_Zvvxofp8fp64mm <-> "zvvxofp8fp64mm"
+function clause hartSupports(Ext_Zvvxofp8fp64mm) = sys_enable_experimental_extensions() & config extensions.Zvvxofp8fp64mm.supported
+
+// Integrated Matrix Extension (Zvvm family): floating-point microscaling individual extensions (BS=16)
+enum clause extension = Ext_Zvvxnofp4ofp8mm
+mapping clause extensionName = Ext_Zvvxnofp4ofp8mm <-> "zvvxnofp4ofp8mm"
+function clause hartSupports(Ext_Zvvxnofp4ofp8mm) = sys_enable_experimental_extensions() & config extensions.Zvvxnofp4ofp8mm.supported
+
+enum clause extension = Ext_Zvvxnofp4fp16mm
+mapping clause extensionName = Ext_Zvvxnofp4fp16mm <-> "zvvxnofp4fp16mm"
+function clause hartSupports(Ext_Zvvxnofp4fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxnofp4fp16mm.supported
+
+enum clause extension = Ext_Zvvxnofp4bf16mm
+mapping clause extensionName = Ext_Zvvxnofp4bf16mm <-> "zvvxnofp4bf16mm"
+function clause hartSupports(Ext_Zvvxnofp4bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxnofp4bf16mm.supported
+
+enum clause extension = Ext_Zvvxnofp4fp32mm
+mapping clause extensionName = Ext_Zvvxnofp4fp32mm <-> "zvvxnofp4fp32mm"
+function clause hartSupports(Ext_Zvvxnofp4fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvxnofp4fp32mm.supported
+
+enum clause extension = Ext_Zvvxnofp8fp16mm
+mapping clause extensionName = Ext_Zvvxnofp8fp16mm <-> "zvvxnofp8fp16mm"
+function clause hartSupports(Ext_Zvvxnofp8fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxnofp8fp16mm.supported
+
+enum clause extension = Ext_Zvvxnofp8bf16mm
+mapping clause extensionName = Ext_Zvvxnofp8bf16mm <-> "zvvxnofp8bf16mm"
+function clause hartSupports(Ext_Zvvxnofp8bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxnofp8bf16mm.supported
+
+enum clause extension = Ext_Zvvxnofp8fp32mm
+mapping clause extensionName = Ext_Zvvxnofp8fp32mm <-> "zvvxnofp8fp32mm"
+function clause hartSupports(Ext_Zvvxnofp8fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvxnofp8fp32mm.supported
+
+enum clause extension = Ext_Zvvxnofp8fp64mm
+mapping clause extensionName = Ext_Zvvxnofp8fp64mm <-> "zvvxnofp8fp64mm"
+function clause hartSupports(Ext_Zvvxnofp8fp64mm) = sys_enable_experimental_extensions() & config extensions.Zvvxnofp8fp64mm.supported
+
+// Integrated Matrix Extension (Zvvm family): integer-input microscaling individual extensions (BS=32)
+enum clause extension = Ext_Zvvxi8fp16mm
+mapping clause extensionName = Ext_Zvvxi8fp16mm <-> "zvvxi8fp16mm"
+function clause hartSupports(Ext_Zvvxi8fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxi8fp16mm.supported
+
+enum clause extension = Ext_Zvvxi8bf16mm
+mapping clause extensionName = Ext_Zvvxi8bf16mm <-> "zvvxi8bf16mm"
+function clause hartSupports(Ext_Zvvxi8bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxi8bf16mm.supported
+
+enum clause extension = Ext_Zvvxi8fp32mm
+mapping clause extensionName = Ext_Zvvxi8fp32mm <-> "zvvxi8fp32mm"
+function clause hartSupports(Ext_Zvvxi8fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvxi8fp32mm.supported
+
+enum clause extension = Ext_Zvvxi8fp64mm
+mapping clause extensionName = Ext_Zvvxi8fp64mm <-> "zvvxi8fp64mm"
+function clause hartSupports(Ext_Zvvxi8fp64mm) = sys_enable_experimental_extensions() & config extensions.Zvvxi8fp64mm.supported
+
+enum clause extension = Ext_Zvvxi4fp16mm
+mapping clause extensionName = Ext_Zvvxi4fp16mm <-> "zvvxi4fp16mm"
+function clause hartSupports(Ext_Zvvxi4fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxi4fp16mm.supported
+
+enum clause extension = Ext_Zvvxi4bf16mm
+mapping clause extensionName = Ext_Zvvxi4bf16mm <-> "zvvxi4bf16mm"
+function clause hartSupports(Ext_Zvvxi4bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxi4bf16mm.supported
+
+enum clause extension = Ext_Zvvxi4fp32mm
+mapping clause extensionName = Ext_Zvvxi4fp32mm <-> "zvvxi4fp32mm"
+function clause hartSupports(Ext_Zvvxi4fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvxi4fp32mm.supported
+
+// Integrated Matrix Extension (Zvvm family): integer-input microscaling individual extensions (BS=16)
+enum clause extension = Ext_Zvvxni8fp16mm
+mapping clause extensionName = Ext_Zvvxni8fp16mm <-> "zvvxni8fp16mm"
+function clause hartSupports(Ext_Zvvxni8fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxni8fp16mm.supported
+
+enum clause extension = Ext_Zvvxni8bf16mm
+mapping clause extensionName = Ext_Zvvxni8bf16mm <-> "zvvxni8bf16mm"
+function clause hartSupports(Ext_Zvvxni8bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxni8bf16mm.supported
+
+enum clause extension = Ext_Zvvxni8fp32mm
+mapping clause extensionName = Ext_Zvvxni8fp32mm <-> "zvvxni8fp32mm"
+function clause hartSupports(Ext_Zvvxni8fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvxni8fp32mm.supported
+
+enum clause extension = Ext_Zvvxni8fp64mm
+mapping clause extensionName = Ext_Zvvxni8fp64mm <-> "zvvxni8fp64mm"
+function clause hartSupports(Ext_Zvvxni8fp64mm) = sys_enable_experimental_extensions() & config extensions.Zvvxni8fp64mm.supported
+
+enum clause extension = Ext_Zvvxni4fp16mm
+mapping clause extensionName = Ext_Zvvxni4fp16mm <-> "zvvxni4fp16mm"
+function clause hartSupports(Ext_Zvvxni4fp16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxni4fp16mm.supported
+
+enum clause extension = Ext_Zvvxni4bf16mm
+mapping clause extensionName = Ext_Zvvxni4bf16mm <-> "zvvxni4bf16mm"
+function clause hartSupports(Ext_Zvvxni4bf16mm) = sys_enable_experimental_extensions() & config extensions.Zvvxni4bf16mm.supported
+
+enum clause extension = Ext_Zvvxni4fp32mm
+mapping clause extensionName = Ext_Zvvxni4fp32mm <-> "zvvxni4fp32mm"
+function clause hartSupports(Ext_Zvvxni4fp32mm) = sys_enable_experimental_extensions() & config extensions.Zvvxni4fp32mm.supported
+
+// Integrated Matrix Extension: floating-point matrix multiply-accumulate family umbrella.
+// SPEC GAP (IME 5881091): The spec says "Implementing a family-level extension requires support
+// for all instructions in that family" but does not say whether the microscaled (vm=0) forms
+// belong to the family requirement; this model does not require the MX extensions for Zvvfmm.
+// Derived umbrella: supported when all 18 non-microscaling floating-point individual extensions are supported.
+enum clause extension = Ext_Zvvfmm
+mapping clause extensionName = Ext_Zvvfmm <-> "zvvfmm"
+function clause hartSupports(Ext_Zvvfmm) = {
+  let fp_std : bool =
+    hartSupports(Ext_Zvvfp16mm)     &
+    hartSupports(Ext_Zvvfp16fp32mm) &
+    hartSupports(Ext_Zvvfp16fp64mm) &
+    hartSupports(Ext_Zvvbf16mm)     &
+    hartSupports(Ext_Zvvbf16fp32mm) &
+    hartSupports(Ext_Zvvbf16fp64mm) &
+    hartSupports(Ext_Zvvfp32mm)     &
+    hartSupports(Ext_Zvvfp32fp64mm) &
+    hartSupports(Ext_Zvvfp64mm);
+  let fp_ofp : bool =
+    hartSupports(Ext_Zvvofp4ofp8mm) &
+    hartSupports(Ext_Zvvofp4fp16mm) &
+    hartSupports(Ext_Zvvofp4bf16mm) &
+    hartSupports(Ext_Zvvofp4fp32mm) &
+    hartSupports(Ext_Zvvofp8mm)     &
+    hartSupports(Ext_Zvvofp8fp16mm) &
+    hartSupports(Ext_Zvvofp8bf16mm) &
+    hartSupports(Ext_Zvvofp8fp32mm) &
+    hartSupports(Ext_Zvvofp8fp64mm);
+  fp_std & fp_ofp
+}
+function clause currentlyEnabled(Ext_Zvvfmm) = hartSupports(Ext_Zvvfmm) & currentlyEnabled(Ext_Zve64d)
+// Integrated Matrix Extension: matrix tile load/store
+enum clause extension = Ext_Zvvmtls
+mapping clause extensionName = Ext_Zvvmtls <-> "zvvmtls"
+function clause hartSupports(Ext_Zvvmtls) = sys_enable_experimental_extensions() & config extensions.Zvvmtls.supported
+// Integrated Matrix Extension: transposing matrix tile load/store
+enum clause extension = Ext_Zvvmttls
+mapping clause extensionName = Ext_Zvvmttls <-> "zvvmttls"
+function clause hartSupports(Ext_Zvvmttls) = sys_enable_experimental_extensions() & config extensions.Zvvmttls.supported
+// Vector BF16 compute
+enum clause extension = Ext_Zvfbfa
+mapping clause extensionName = Ext_Zvfbfa <-> "zvfbfa"
+function clause hartSupports(Ext_Zvfbfa) = sys_enable_experimental_extensions() & config extensions.Zvfbfa.supported
 // Vector BF16 Converts
 enum clause extension = Ext_Zvfbfmin
 mapping clause extensionName = Ext_Zvfbfmin <-> "zvfbfmin"
@@ -720,6 +1033,7 @@ function hartSupports_measure(ext : extension) -> int =
     Ext_Ssu64xl => 1, // > S
     Ext_Zvkn => 1, // > Zvkned
     Ext_Zvks => 1, // > Zvksed
+    Ext_Zvvmm => 1, // > Zvvi*mm
     Ext_Sspm => 1, // > S
     Ext_Supm => 1, // > S
     Ext_Ss1p12 => 1, // > S
@@ -794,9 +1108,54 @@ function currentlyEnabled_measure(ext : extension) -> int =
     Ext_Zicfilp => 3, // > get_xLPE
     Ext_Zvbc => 3, // > Zve64x
     Ext_Zve64f => 3, // > Zve64x
+    Ext_Zvfbfa => 3, // > Zve32f, Zfbfmin
     Ext_Zvfbfmin => 3, // > Zve32f
     Ext_Zvkb => 3, // > Zvbb
     Ext_Zvknhb => 3, // > Zve64x
+    Ext_Zvvi8i64mm => 3, // > Zve64x
+    Ext_Zvvi16i64mm => 3, // > Zve64x
+    Ext_Zvvi32i64mm => 3, // > Zve64x
+    Ext_Zvvi64mm => 3, // > Zve64x
+    Ext_Zvvfp16mm => 3, // > Zve32f
+    Ext_Zvvfp16fp32mm => 3, // > Zve32f
+    Ext_Zvvbf16mm => 3, // > Zve32f
+    Ext_Zvvbf16fp32mm => 3, // > Zve32f
+    Ext_Zvvfp32mm => 3, // > Zve32f
+    Ext_Zvvofp4ofp8mm => 3, // > Zve32f
+    Ext_Zvvofp4fp16mm => 3, // > Zve32f
+    Ext_Zvvofp4bf16mm => 3, // > Zve32f
+    Ext_Zvvofp4fp32mm => 3, // > Zve32f
+    Ext_Zvvofp8mm => 3, // > Zve32f
+    Ext_Zvvofp8fp16mm => 3, // > Zve32f
+    Ext_Zvvofp8bf16mm => 3, // > Zve32f
+    Ext_Zvvofp8fp32mm => 3, // > Zve32f
+    Ext_Zvvxofp4ofp8mm => 3, // > Zve32f
+    Ext_Zvvxofp4fp16mm => 3, // > Zve32f
+    Ext_Zvvxofp4bf16mm => 3, // > Zve32f
+    Ext_Zvvxofp4fp32mm => 3, // > Zve32f
+    Ext_Zvvxofp8fp16mm => 3, // > Zve32f
+    Ext_Zvvxofp8bf16mm => 3, // > Zve32f
+    Ext_Zvvxofp8fp32mm => 3, // > Zve32f
+    Ext_Zvvxnofp4ofp8mm => 3, // > Zve32f
+    Ext_Zvvxnofp4fp16mm => 3, // > Zve32f
+    Ext_Zvvxnofp4bf16mm => 3, // > Zve32f
+    Ext_Zvvxnofp4fp32mm => 3, // > Zve32f
+    Ext_Zvvxnofp8fp16mm => 3, // > Zve32f
+    Ext_Zvvxnofp8bf16mm => 3, // > Zve32f
+    Ext_Zvvxnofp8fp32mm => 3, // > Zve32f
+    Ext_Zvvxi8fp16mm => 3, // > Zve32f
+    Ext_Zvvxi8bf16mm => 3, // > Zve32f
+    Ext_Zvvxi8fp32mm => 3, // > Zve32f
+    Ext_Zvvxi4fp16mm => 3, // > Zve32f
+    Ext_Zvvxi4bf16mm => 3, // > Zve32f
+    Ext_Zvvxi4fp32mm => 3, // > Zve32f
+    Ext_Zvvxni8fp16mm => 3, // > Zve32f
+    Ext_Zvvxni8bf16mm => 3, // > Zve32f
+    Ext_Zvvxni8fp32mm => 3, // > Zve32f
+    Ext_Zvvxni4fp16mm => 3, // > Zve32f
+    Ext_Zvvxni4bf16mm => 3, // > Zve32f
+    Ext_Zvvxni4fp32mm => 3, // > Zve32f
+    Ext_Zvvmm => 3, // > Zve64x
 
     Ext_H => 4, // > virtual_mem_supported
     Ext_Zve64d => 4, // > Zve64f
@@ -814,6 +1173,16 @@ function currentlyEnabled_measure(ext : extension) -> int =
     Ext_Shvstvecd => 5, // > H
     Ext_V => 5, // > Zve64d
     Ext_Zvfhmin => 5, // > Zvfh
+    Ext_Zvvfp16fp64mm => 5, // > Zve64d
+    Ext_Zvvbf16fp64mm => 5, // > Zve64d
+    Ext_Zvvfp32fp64mm => 5, // > Zve64d
+    Ext_Zvvfp64mm => 5, // > Zve64d
+    Ext_Zvvofp8fp64mm => 5, // > Zve64d
+    Ext_Zvvxofp8fp64mm => 5, // > Zve64d
+    Ext_Zvvxnofp8fp64mm => 5, // > Zve64d
+    Ext_Zvvxi8fp64mm => 5, // > Zve64d
+    Ext_Zvvxni8fp64mm => 5, // > Zve64d
+    Ext_Zvvfmm => 5, // > Zve64d
 
     Ext_Sha => 6, // > its dependencies
 
@@ -931,6 +1300,7 @@ let extensions_ordered_for_isa_string = [
   Ext_Zve64x,
 
   // Zvfbf
+  Ext_Zvfbfa,
   Ext_Zvfbfmin,
   Ext_Zvfbfwma,
 
@@ -967,6 +1337,73 @@ let extensions_ordered_for_isa_string = [
   Ext_Zvl16384b,
   Ext_Zvl32768b,
   Ext_Zvl65536b,
+
+  // Zvvm
+  Ext_Zvvbf16fp32mm,
+  Ext_Zvvbf16fp64mm,
+  Ext_Zvvbf16mm,
+  Ext_Zvvfmm,
+  Ext_Zvvfp16fp32mm,
+  Ext_Zvvfp16fp64mm,
+  Ext_Zvvfp16mm,
+  Ext_Zvvfp32fp64mm,
+  Ext_Zvvfp32mm,
+  Ext_Zvvfp64mm,
+  Ext_Zvvi4i8mm,
+  Ext_Zvvi4i16mm,
+  Ext_Zvvi4i32mm,
+  Ext_Zvvi8mm,
+  Ext_Zvvi8i16mm,
+  Ext_Zvvi8i32mm,
+  Ext_Zvvi8i64mm,
+  Ext_Zvvi16mm,
+  Ext_Zvvi16i32mm,
+  Ext_Zvvi16i64mm,
+  Ext_Zvvi32mm,
+  Ext_Zvvi32i64mm,
+  Ext_Zvvi64mm,
+  Ext_Zvvmm,
+  Ext_Zvvmtls,
+  Ext_Zvvmttls,
+  Ext_Zvvofp4bf16mm,
+  Ext_Zvvofp4fp16mm,
+  Ext_Zvvofp4fp32mm,
+  Ext_Zvvofp4ofp8mm,
+  Ext_Zvvofp8bf16mm,
+  Ext_Zvvofp8fp16mm,
+  Ext_Zvvofp8fp32mm,
+  Ext_Zvvofp8fp64mm,
+  Ext_Zvvofp8mm,
+  Ext_Zvvxi4bf16mm,
+  Ext_Zvvxi4fp16mm,
+  Ext_Zvvxi4fp32mm,
+  Ext_Zvvxi8bf16mm,
+  Ext_Zvvxi8fp16mm,
+  Ext_Zvvxi8fp32mm,
+  Ext_Zvvxi8fp64mm,
+  Ext_Zvvxni4bf16mm,
+  Ext_Zvvxni4fp16mm,
+  Ext_Zvvxni4fp32mm,
+  Ext_Zvvxni8bf16mm,
+  Ext_Zvvxni8fp16mm,
+  Ext_Zvvxni8fp32mm,
+  Ext_Zvvxni8fp64mm,
+  Ext_Zvvxnofp4bf16mm,
+  Ext_Zvvxnofp4fp16mm,
+  Ext_Zvvxnofp4fp32mm,
+  Ext_Zvvxnofp4ofp8mm,
+  Ext_Zvvxnofp8bf16mm,
+  Ext_Zvvxnofp8fp16mm,
+  Ext_Zvvxnofp8fp32mm,
+  Ext_Zvvxnofp8fp64mm,
+  Ext_Zvvxofp4bf16mm,
+  Ext_Zvvxofp4fp16mm,
+  Ext_Zvvxofp4fp32mm,
+  Ext_Zvvxofp4ofp8mm,
+  Ext_Zvvxofp8bf16mm,
+  Ext_Zvvxofp8fp16mm,
+  Ext_Zvvxofp8fp32mm,
+  Ext_Zvvxofp8fp64mm,
 
   // Supervisor extensions, ordered alphabetically.
   Ext_Ss1p12,

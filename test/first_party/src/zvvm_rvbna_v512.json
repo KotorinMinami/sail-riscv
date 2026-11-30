@@ -1,0 +1,54 @@
+{
+  "extensions": {
+    "V": {
+      "vlen_exp": 9
+    },
+    "Zvvfp16mm": {
+      "supported": true
+    },
+    "Zvvfp16fp32mm": {
+      "supported": true
+    },
+    "Zvvbf16fp32mm": {
+      "supported": true
+    },
+    "Zvvfp32mm": {
+      "supported": true
+    },
+    "Zvvofp8mm": {
+      "supported": true
+    },
+    "Zvvofp8fp32mm": {
+      "supported": true
+    },
+    "Zvvmtls": {
+      "supported": true
+    },
+    "Zvvmttls": {
+      "supported": true
+    },
+    "Zvvm": {
+      "fp_group_size_exp": 1,
+      "fp_partial_sum_mode": "Rvbna",
+      "fp_partial_sum_rounding": "Round_to_odd",
+      "fp_gemm_overrides": [
+        {
+          "sew": 32,
+          "w": 2,
+          "lambda": 4,
+          "group_size_exp": 1,
+          "partial_sum_mode": "Rvbna",
+          "partial_sum_rounding": "Round_to_odd"
+        },
+        {
+          "sew": 32,
+          "w": 4,
+          "lambda": 4,
+          "group_size_exp": 0,
+          "partial_sum_mode": "Rvbna",
+          "partial_sum_rounding": "Round_to_odd"
+        }
+      ]
+    }
+  }
+}

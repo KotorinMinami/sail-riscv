@@ -1,0 +1,32 @@
+{
+  "extensions": {
+    "V": {
+      "vlen_exp": 9
+    },
+    "Zvvfp16mm": {
+      "supported": true
+    },
+    "Zvvfp16fp32mm": {
+      "supported": true
+    },
+    "Zvvbf16mm": {
+      "supported": true
+    },
+    "Zvvbf16fp32mm": {
+      "supported": true
+    },
+    "Zvvfp32mm": {
+      "supported": true
+    },
+    "Zvvmtls": {
+      "supported": true
+    },
+    "Zvvmttls": {
+      "supported": true
+    },
+    "Zvvm": {
+      "fp_group_size_exp": 0,
+      "fp_partial_sum_rounding": "Frm"
+    }
+  }
+}

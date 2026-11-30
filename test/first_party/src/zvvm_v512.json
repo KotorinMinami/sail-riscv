@@ -1,0 +1,40 @@
+{
+  "extensions": {
+    "V": {
+      "vlen_exp": 9
+    },
+    "Zvvi4i8mm": {
+      "supported": true
+    },
+    "Zvvi4i16mm": {
+      "supported": true
+    },
+    "Zvvi4i32mm": {
+      "supported": true
+    },
+    "Zvvi8mm": {
+      "supported": true
+    },
+    "Zvvi8i16mm": {
+      "supported": true
+    },
+    "Zvvi8i32mm": {
+      "supported": true
+    },
+    "Zvvi16mm": {
+      "supported": true
+    },
+    "Zvvi16i32mm": {
+      "supported": true
+    },
+    "Zvvi32mm": {
+      "supported": true
+    },
+    "Zvvmtls": {
+      "supported": true
+    },
+    "Zvvmttls": {
+      "supported": true
+    }
+  }
+}
